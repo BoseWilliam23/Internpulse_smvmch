@@ -92,12 +92,16 @@ jobs:
               rewriteRepos(settings.pluginManagement.repositories)
               rewriteRepos(settings.dependencyResolutionManagement.repositories)
           }
+          settingsEvaluated { settings ->
+              rewriteRepos(settings.pluginManagement.repositories)
+              rewriteRepos(settings.dependencyResolutionManagement.repositories)
+          }
           allprojects {
               rewriteRepos(buildscript.repositories)
               rewriteRepos(repositories)
           }
           EOF
-          echo "GRADLE_OPTS=-Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000" >> "$GITHUB_ENV"
+          echo "GRADLE_OPTS=-Dorg.gradle.internal.http.connectionTimeout=120000 -Dorg.gradle.internal.http.socketTimeout=120000" >> "$GITHUB_ENV"
 
       - name: Verify Formatting, Analysis & Tests Before Release
         run: |
