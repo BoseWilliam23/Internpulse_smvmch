@@ -1,5 +1,5 @@
-import { StudentRecord } from '../../data/initialData';
-import { getNeonClient, isNeonConfigured } from '../../lib/neonClient';
+﻿import { StudentRecord } from '../../data/initialData';
+import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
 
 export type PermissionState = 'granted' | 'denied' | 'prompt';
 
@@ -72,8 +72,8 @@ class StudentPermissionStatusService {
     this.saveToStorage();
     this.notify();
 
-    if (options.syncRemote !== false && isNeonConfigured) {
-      const client = getNeonClient();
+    if (options.syncRemote !== false && isSupabaseConfigured) {
+      const client = getSupabaseClient();
       if (client) {
         void Promise.resolve(
           client.rpc('report_student_connection_status', {

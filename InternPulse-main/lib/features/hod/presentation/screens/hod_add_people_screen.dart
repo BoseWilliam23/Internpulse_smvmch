@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+﻿import 'package:flutter/material.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/constants/academic_constants.dart';
 import '../../../../core/constants/status_constants.dart';
 import '../../../../core/theme/color_schemes.dart';
-import '../../../../repositories/neon_department_repository.dart';
+import '../../../../repositories/supabase_department_repository.dart';
 
 class HodAddPeopleScreen extends StatefulWidget {
   final List<Map<String, dynamic>> existingMentors;
@@ -97,7 +97,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
 
   Future<void> _loadLocations() async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
       final res = await client
           .from('internship_locations')
@@ -200,7 +200,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
   Future<void> _deleteMentor(Map<String, dynamic> mentor) async {
     final id = mentor['id'] as String;
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client != null) {
         await client.from('mentors').delete().eq('mentor_id', id);
       }
@@ -250,7 +250,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
   Future<void> _deleteStudent(Map<String, dynamic> student) async {
     final regNo = student['studentId'] as String;
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client != null) {
         await client.from('students').delete().eq('student_id', regNo);
       }
@@ -291,7 +291,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
     };
 
     try {
-      final authService = NeonAuthService();
+      final authService = SupabaseAuthService();
       final client = authService.client;
       if (client != null) {
         await client.from('mentors').upsert({
@@ -314,7 +314,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
         mentorId: mentorId,
       );
     } catch (e) {
-      debugPrint('[HodAddPeopleScreen] Neon mentor save note: $e');
+      debugPrint('[HodAddPeopleScreen] Supabase mentor save note: $e');
     }
 
     if (!mounted) return;
@@ -384,7 +384,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
     };
 
     try {
-      final authService = NeonAuthService();
+      final authService = SupabaseAuthService();
       final client = authService.client;
       if (client != null) {
         await client.from('students').upsert({
@@ -419,7 +419,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
         phone: phone,
       );
     } catch (e) {
-      debugPrint('[HodAddPeopleScreen] Neon student save note: $e');
+      debugPrint('[HodAddPeopleScreen] Supabase student save note: $e');
     }
 
     if (!mounted) return;
@@ -640,7 +640,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
                       margin: const EdgeInsets.only(bottom: 8),
                       child: ListTile(
                         title: Text('${m['name']}'),
-                        subtitle: Text('${m['email']} • ${m['id']}'),
+                        subtitle: Text('${m['email']} â€¢ ${m['id']}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -977,7 +977,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
                       child: ListTile(
                         title: Text('${s['name']} (${s['studentId']})'),
                         subtitle: Text(
-                            '${s['deptCode']} • ${s['year']}${((s['batchName'] as String?) ?? '').isNotEmpty ? ' • Batch: ${s['batchName']}' : ''} • Mentor: ${s['mentor']}'),
+                            '${s['deptCode']} â€¢ ${s['year']}${((s['batchName'] as String?) ?? '').isNotEmpty ? ' â€¢ Batch: ${s['batchName']}' : ''} â€¢ Mentor: ${s['mentor']}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

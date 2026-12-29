@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import '../config/neon_config.dart';
-import 'neon_api_client.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../config/supabase_config.dart';
 
 /// Custom Exception types for clean, user-friendly presentation
 sealed class AppException implements Exception {
@@ -52,8 +52,8 @@ class NetworkRetry {
   /// Executes an asynchronous operation with retry logic for transient network failures
   static Future<T> execute<T>(
     Future<T> Function() operation, {
-    int maxAttempts = NeonConfig.maxRetryAttempts,
-    Duration delay = NeonConfig.initialRetryDelay,
+    int maxAttempts = SupabaseConfig.maxRetryAttempts,
+    Duration delay = SupabaseConfig.initialRetryDelay,
     String? operationName,
   }) async {
     int attempt = 0;
@@ -62,7 +62,7 @@ class NetworkRetry {
     while (true) {
       attempt++;
       try {
-        return await operation().timeout(NeonConfig.requestTimeout);
+        return await operation().timeout(SupabaseConfig.requestTimeout);
       } catch (e, stack) {
         final isLastAttempt = attempt >= maxAttempts;
         final isRetryable = _isTransientError(e);
@@ -88,8 +88,9 @@ class NetworkRetry {
     if (error is SocketException) return true;
     if (error is HttpException) return true;
 
-    if (error is NeonApiException) {
-      if ((error.statusCode ?? 0) >= 500) return true;
+    if (error is PostgrestException) {
+      final code = int.tryParse(error.code ?? '') ?? 0;
+      if (code >= 500) return true;
       final msg = error.message.toLowerCase();
       if (msg.contains('timeout') ||
           msg.contains('connection refused') ||
@@ -99,7 +100,7 @@ class NetworkRetry {
       return false;
     }
 
-    if (error is NeonAuthException) {
+    if (error is AuthException) {
       final msg = error.message.toLowerCase();
       if (msg.contains('network') || msg.contains('timeout')) return true;
       return false;
@@ -129,7 +130,7 @@ class NetworkRetry {
           'No internet connection. Please verify your WiFi or mobile data.');
     }
 
-    if (error is NeonAuthException) {
+    if (error is AuthException) {
       final msg = error.message.toLowerCase();
       if (msg.contains('invalid login credentials') ||
           msg.contains('invalid email or password')) {
@@ -142,20 +143,19 @@ class NetworkRetry {
       return ServerException(error.message);
     }
 
-    if (error is NeonApiException) {
+    if (error is PostgrestException) {
       final msg = error.message.toLowerCase();
       if (msg.contains('jwt expired') ||
           msg.contains('invalid claim') ||
-          error.statusCode == 401) {
+          error.code == 'PGRST301') {
         return const AuthExpiredException();
       }
-      if (error.code == 'NOT_FOUND' ||
-          error.statusCode == 404 ||
-          error.statusCode == 406) {
+      if (error.code == 'PGRST116' || error.code == 'NOT_FOUND') {
         return const DataNotFoundException(
             'No record found matching the request.');
       }
-      if (msg.contains('permission denied') || msg.contains('forbidden')) {
+      if (msg.contains('permission denied') ||
+          msg.contains('row-level security')) {
         return const ServerException(
             'Access denied by institutional security policy.');
       }

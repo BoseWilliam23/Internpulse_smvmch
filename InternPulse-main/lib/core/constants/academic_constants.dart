@@ -1,4 +1,4 @@
-// Academic Classification Constants for Sri Manakula Vinayagar Medical College & Hospital (SMVMCH)
+﻿// Academic Classification Constants for Sri Manakula Vinayagar Medical College & Hospital (SMVMCH)
 
 class DepartmentInfo {
   final String code;
@@ -42,7 +42,7 @@ class AcademicConstants {
     '2023-2024',
   ];
 
-  /// Departments are dynamically configured by the HOD in Neon (`public.departments`).
+  /// Departments are dynamically configured by the HOD in Supabase (`public.departments`).
   /// No hardcoded engineering departments exist in SMVMCH Medical College Edition.
   static const List<DepartmentInfo> departments = [];
 

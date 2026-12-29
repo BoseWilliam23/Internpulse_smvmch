@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/constants/academic_constants.dart';
 import '../../../../core/constants/status_constants.dart';
 import '../../../../core/theme/color_schemes.dart';
 import '../../../../core/update/app_update_service.dart';
-import '../../../../repositories/neon_department_repository.dart';
+import '../../../../repositories/supabase_department_repository.dart';
 import '../../../../shared/widgets/force_password_change_dialog.dart';
 import '../../../../shared/widgets/pulse_stat_card.dart';
 import '../../../../shared/widgets/pulse_status_badge.dart';
@@ -27,7 +27,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
   String _selectedDept = 'All Departments';
   String _selectedStatus = 'All Status';
 
-  // Students & dynamic departments loaded from Neon
+  // Students & dynamic departments loaded from Supabase
   final List<Map<String, dynamic>> _allStudents = [];
   bool _isLoadingStudents = false;
   List<DepartmentInfo> _departments = [];
@@ -55,7 +55,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
   Future<void> _loadAssignedStudents() async {
     if (mounted) setState(() => _isLoadingStudents = true);
     try {
-      final auth = NeonAuthService();
+      final auth = SupabaseAuthService();
       final client = auth.client;
       if (client == null) return;
 
@@ -258,7 +258,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
 
   Future<void> _loadPermissionAlerts() async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
       final res = await client
           .from('location_verifications')
@@ -378,7 +378,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                 ),
               );
               if (confirm == true) {
-                await NeonAuthService().signOut();
+                await SupabaseAuthService().signOut();
                 if (context.mounted) {
                   context.go(AppRoutes.login);
                 }
@@ -422,7 +422,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                     ..._permissionAlerts.take(5).map((alert) => Padding(
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Text(
-                            '${alert['student_id']}: ${alert['verification_result']} — ${alert['remarks'] ?? 'Location or GPS permission missing'}',
+                            '${alert['student_id']}: ${alert['verification_result']} â€” ${alert['remarks'] ?? 'Location or GPS permission missing'}',
                             style: const TextStyle(fontSize: 12),
                           ),
                         )),
@@ -918,7 +918,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    '${student['studentId']} • ${student['year']} • ${student['deptName']}',
+                                    '${student['studentId']} â€¢ ${student['year']} â€¢ ${student['deptName']}',
                                     style: const TextStyle(
                                         color: PulseColors.onSurfaceVariant,
                                         fontSize: 12),
@@ -974,7 +974,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Company: ${student['company']} • Last activity: ${student['lastActivity']}',
+                              'Company: ${student['company']} â€¢ Last activity: ${student['lastActivity']}',
                               style: const TextStyle(
                                   fontSize: 11,
                                   color: PulseColors.onSurfaceVariant),

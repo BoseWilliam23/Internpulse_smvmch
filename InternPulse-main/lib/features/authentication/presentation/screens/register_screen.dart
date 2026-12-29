@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/constants/academic_constants.dart';
 import '../../../../core/theme/color_schemes.dart';
-import '../../../../repositories/neon_department_repository.dart';
+import '../../../../repositories/supabase_department_repository.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -84,7 +84,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      await NeonAuthService().registerStudent(
+      await SupabaseAuthService().registerStudent(
         fullName: _nameController.text.trim(),
         studentId: _studentIdController.text.trim(),
         email: _emailController.text.trim(),

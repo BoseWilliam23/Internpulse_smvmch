@@ -1,12 +1,12 @@
-/**
+﻿/**
  * InternPulse Application Health & Diagnostics Service
- * Sri Manakula Vinayagar Engineering College (Autonomous) — SMVEC
+ * Sri Manakula Vinayagar Engineering College (Autonomous) â€” SMVEC
  *
  * Implements automated health checks for container orchestrators,
  * reverse proxies (Nginx / Cloud Run), and administrative monitoring consoles.
  */
 
-import { getNeonClient, isNeonConfigured } from '../../lib/neonClient';
+import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
 import { authService } from '../auth/authService';
 
 export type HealthStatus = 'UP' | 'DEGRADED' | 'DOWN';
@@ -93,14 +93,14 @@ export class HealthCheckService {
   }
 
   private async checkDatabaseHealth(): Promise<ComponentHealth> {
-    if (!isNeonConfigured) {
+    if (!isSupabaseConfigured) {
       return {
         status: 'DEGRADED',
         message: 'Supabase credentials unconfigured; running in offline repository mode.',
       };
     }
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return {
         status: 'DOWN',

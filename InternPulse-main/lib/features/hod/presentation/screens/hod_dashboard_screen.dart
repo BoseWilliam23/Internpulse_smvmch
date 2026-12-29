@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/update/app_update_service.dart';
 import '../../../../core/constants/academic_constants.dart';
 import '../../../../core/constants/status_constants.dart';
 import '../../../../core/theme/color_schemes.dart';
-import '../../../../repositories/neon_department_repository.dart';
+import '../../../../repositories/supabase_department_repository.dart';
 import '../../../../shared/widgets/force_password_change_dialog.dart';
 import '../../../../shared/widgets/pulse_stat_card.dart';
 import '../../../../shared/widgets/pulse_status_badge.dart';
@@ -29,7 +29,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
   String _selectedStatus = 'All Status';
   String _selectedMentor = 'All Mentors';
 
-  // Students, Mentors & Departments loaded from Neon
+  // Students, Mentors & Departments loaded from Supabase
   final List<Map<String, dynamic>> _collegeStudents = [];
   final List<Map<String, dynamic>> _mentors = [];
   List<DepartmentInfo> _departments = [];
@@ -67,7 +67,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
 
   Future<void> _loadCollegeRegistry() async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
 
       final studentsRes = await client
@@ -207,7 +207,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
 
   Future<void> _loadPermissionAlerts() async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
       final res = await client
           .from('location_verifications')
@@ -359,7 +359,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                 ),
               );
               if (confirm == true) {
-                await NeonAuthService().signOut();
+                await SupabaseAuthService().signOut();
                 if (context.mounted) {
                   context.go(AppRoutes.login);
                 }
@@ -449,7 +449,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                       ..._permissionAlerts.take(5).map((alert) => Padding(
                             padding: const EdgeInsets.only(bottom: 4),
                             child: Text(
-                              '${alert['student_id']}: ${alert['verification_result']} — ${alert['remarks'] ?? 'Location or GPS permission missing'}',
+                              '${alert['student_id']}: ${alert['verification_result']} â€” ${alert['remarks'] ?? 'Location or GPS permission missing'}',
                               style: const TextStyle(fontSize: 12),
                             ),
                           )),

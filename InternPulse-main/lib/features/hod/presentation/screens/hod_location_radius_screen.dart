@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+﻿import 'package:flutter/material.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/theme/color_schemes.dart';
 
 class HodLocationRadiusScreen extends StatefulWidget {
@@ -39,7 +39,7 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
 
   Future<void> _loadCurrentLocation() async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client != null) {
         final res = await client
             .from('internship_locations')
@@ -71,7 +71,7 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
   Future<void> _saveRadius() async {
     setState(() => _isSaving = true);
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       final reason = _reasonController.text.trim().length >= 5
           ? _reasonController.text.trim()
           : 'Updated by SMVMCH HOD via Mobile App';

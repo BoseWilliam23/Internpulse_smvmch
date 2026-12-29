@@ -1,9 +1,9 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:internpulse/models/attendance_model.dart';
 
 void main() {
   group('AttendanceModel Tests', () {
-    test('deserializes Map correctly from Neon attendance_sessions', () {
+    test('deserializes Map correctly from Supabase attendance_sessions', () {
       final map = {
         'assignment_id': 'asg-789',
         'student_id': 'std-456',
@@ -27,7 +27,7 @@ void main() {
       expect(model.isPresent, true);
     });
 
-    test('serializes to Map matching Neon schema', () {
+    test('serializes to Map matching Supabase schema', () {
       final model = AttendanceModel(
         id: 'att-write',
         studentId: 'std-1',

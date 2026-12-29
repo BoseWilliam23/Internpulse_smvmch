@@ -1,7 +1,7 @@
 import { AuthUser, RegisterStudentParams, InternshipSetupParams, AuthResponse, UserRole } from './authUser';
 import { COLLEGE_NAME, INSTITUTION_CODE } from './demoAccounts';
 import { DEFAULT_INSTITUTIONS, canonicalizeInstitutionId } from '../../data/initialData';
-import { getNeonClient, createEphemeralNeonClient, DbProfile } from '../../lib/neonClient';
+import { getSupabaseClient, createEphemeralSupabaseClient, DbProfile } from '../../lib/supabase';
 import { internshipRepository } from '../repository/internshipRepository';
 import { SecureStorage } from '../security/secureStorage';
 
@@ -50,7 +50,7 @@ class ProductionSupabaseAuthService implements IAuthService {
    * Rejects expired, tampered, or unauthenticated states.
    */
   public async restoreSession(): Promise<AuthUser | null> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       this.currentUser = null;
       return null;
@@ -97,7 +97,7 @@ class ProductionSupabaseAuthService implements IAuthService {
       onStateChange(this.currentUser);
     }
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return () => {
         if (onStateChange) this.authListeners.delete(onStateChange);
@@ -138,7 +138,7 @@ class ProductionSupabaseAuthService implements IAuthService {
    * Eliminates role inference from emails, usernames, or client assertions.
    */
   private async fetchAuthoritativeProfile(userId: string, email: string): Promise<AuthUser | null> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) return null;
 
     const queryEmail = email.trim().toLowerCase();
@@ -286,7 +286,7 @@ class ProductionSupabaseAuthService implements IAuthService {
    * Validates account status (`is_active`).
    */
   public async login(emailOrId: string, password: string): Promise<AuthResponse> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     const query = emailOrId.trim();
 
     if (!client) {
@@ -307,36 +307,14 @@ class ProductionSupabaseAuthService implements IAuthService {
 
     let targetEmail = query;
 
-    // Resolve registration / mentor ID to email via database lookup
+    // Resolve registration / mentor ID to email via SECURITY DEFINER RPC (works pre-auth)
     if (!query.includes('@')) {
       try {
-        const { data: prof } = await client
-          .from('profiles')
-          .select('email')
-          .or(`student_id.ilike.${query},mentor_id.ilike.${query}`)
-          .limit(1);
-
-        if (prof && prof.length > 0 && prof[0].email) {
-          targetEmail = prof[0].email;
-        } else {
-          const { data: st } = await client
-            .from('students')
-            .select('email')
-            .ilike('student_id', query)
-            .limit(1);
-
-          if (st && st.length > 0 && st[0].email) {
-            targetEmail = st[0].email;
-          } else {
-            const { data: mt } = await client
-              .from('mentors')
-              .select('email')
-              .ilike('mentor_id', query)
-              .limit(1);
-            if (mt && mt.length > 0 && mt[0].email) {
-              targetEmail = mt[0].email;
-            }
-          }
+        const { data: resolvedEmail } = await client.rpc('resolve_login_email', {
+          p_identifier: query,
+        });
+        if (typeof resolvedEmail === 'string' && resolvedEmail.includes('@')) {
+          targetEmail = resolvedEmail.trim();
         }
       } catch (e) {
         console.warn('Identifier to email resolution note:', e);
@@ -414,7 +392,7 @@ class ProductionSupabaseAuthService implements IAuthService {
    * Prevents unauthorized role escalation during registration.
    */
   public async registerStudent(params: RegisterStudentParams): Promise<AuthResponse> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return {
         success: false,
@@ -573,7 +551,7 @@ class ProductionSupabaseAuthService implements IAuthService {
       time: 'Just now',
     });
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.auth.updateUser({
@@ -595,10 +573,10 @@ class ProductionSupabaseAuthService implements IAuthService {
   }
 
   /**
-   * Password reset request via Neon Postgres Auth
+   * Password reset request via supabase Postgres Auth
    */
   public async resetPassword(email: string): Promise<{ success: boolean; message: string }> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return { success: false, message: 'Backend client is not initialized.' };
     }
@@ -614,7 +592,7 @@ class ProductionSupabaseAuthService implements IAuthService {
 
     return {
       success: true,
-      message: `Password reset token recorded for ${email}. Note: automated reset emails are not enabled on this server — update your password below while signed in, or contact your HOD/administrator if locked out.`,
+      message: `Password reset token recorded for ${email}. Note: automated reset emails are not enabled on this server â€” update your password below while signed in, or contact your HOD/administrator if locked out.`,
     };
   }
 
@@ -622,7 +600,7 @@ class ProductionSupabaseAuthService implements IAuthService {
    * Password update (e.g. after receiving reset link or inside account settings)
    */
   public async updatePassword(newPassword: string): Promise<{ success: boolean; message: string }> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return { success: false, message: 'Supabase client is not initialized.' };
     }
@@ -649,7 +627,7 @@ class ProductionSupabaseAuthService implements IAuthService {
    * Enforced first-login password rotation for temporary provisioned credentials.
    */
   public async completeRequiredPasswordChange(newPassword: string): Promise<AuthResponse> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client || !this.currentUser) {
       return { success: false, message: 'Active authenticated session required.' };
     }
@@ -726,7 +704,7 @@ class ProductionSupabaseAuthService implements IAuthService {
       setupComplete: true,
     };
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return {
         success: false,
@@ -735,7 +713,7 @@ class ProductionSupabaseAuthService implements IAuthService {
     }
 
     try {
-      const authClient = createEphemeralNeonClient() || client;
+      const authClient = createEphemeralSupabaseClient() || client;
       const { data, error } = await authClient.auth.signUp({
         email: cleanEmail,
         password: password,
@@ -896,7 +874,7 @@ class ProductionSupabaseAuthService implements IAuthService {
     mentorId?: string;
     batchName?: string;
   }): Promise<{ success: boolean; message?: string }> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return { success: true, message: 'Updated locally.' };
     }
@@ -914,7 +892,7 @@ class ProductionSupabaseAuthService implements IAuthService {
     };
     try {
       if (typeof (client.auth as any)?.adminUpdateUser === 'function') {
-        const { error } = await client.auth.adminUpdateUser(payload);
+        const { error } = await (client.auth as any).adminUpdateUser(payload);
         if (error) {
           return { success: false, message: error.message || 'Failed to update login credentials.' };
         }
@@ -965,7 +943,7 @@ class ProductionSupabaseAuthService implements IAuthService {
    * Revokes Supabase Auth session token, clears internal state, and notifies listeners.
    */
   public async logout(): Promise<void> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.auth.signOut();

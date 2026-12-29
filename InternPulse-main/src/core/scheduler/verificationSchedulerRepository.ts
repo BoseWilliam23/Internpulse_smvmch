@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Verification Scheduler Repository
  * Sri Manakula Vinayagar Engineering College (SMVEC)
  */
@@ -7,7 +7,7 @@ import {
   VerificationScheduleWindow,
   ScheduleVerificationState,
 } from './schedulerTypes';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 
 export class VerificationSchedulerRepository {
   private localSchedules: VerificationScheduleWindow[] = [];
@@ -22,7 +22,7 @@ export class VerificationSchedulerRepository {
       }
     }
 
-    const supabase = getNeonClient();
+    const supabase = getSupabaseClient();
     if (supabase) {
       try {
         const rows = schedules.map((s) => ({

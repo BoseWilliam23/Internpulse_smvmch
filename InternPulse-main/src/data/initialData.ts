@@ -1,4 +1,4 @@
-export interface StudentRecord {
+﻿export interface StudentRecord {
   id: string;
   studentId: string; // Register Number
   studentName: string;
@@ -8,7 +8,7 @@ export interface StudentRecord {
   phone?: string;
   academicYear?: string; // '1st Year' | '2nd Year' | '3rd Year' | '4th Year' | 'CRRI / Intern'
   year?: string;
-  departmentCode?: string; // Dynamically configured by HOD in Neon Postgres
+  departmentCode?: string; // Dynamically configured by HOD in supabase Postgres
   dept?: string;
   company?: string; // Host Hospital / Clinical Posting Site
   mentorId?: string;
@@ -552,7 +552,7 @@ export interface AttendanceSessionRecord {
 }
 
 export const MENTOR_ACCOUNTS_MAP: Record<string, string> = {
-  // Populated dynamically from Neon Postgres when mentors are added by HOD
+  // Populated dynamically from supabase Postgres when mentors are added by HOD
 };
 
 export const DEFAULT_HODS: HodRecord[] = [
@@ -633,13 +633,13 @@ export function canonicalizeInstitutionId(id?: string): string {
 // Departments are dynamically configured by the HOD inside the application.
 export const DEFAULT_DEPARTMENTS: DepartmentRecord[] = [];
 
-// Mentors are added by HOD through the application — no hardcoded dummy data
+// Mentors are added by HOD through the application â€” no hardcoded dummy data
 export const DEFAULT_MENTORS: MentorRecord[] = [];
 
-// Students are onboarded by HOD/Mentor through the application — no hardcoded dummy data
+// Students are onboarded by HOD/Mentor through the application â€” no hardcoded dummy data
 export const DEFAULT_STUDENTS: StudentRecord[] = [];
 
-// Attendance sessions come from live Neon Postgres data — no hardcoded dummy records
+// Attendance sessions come from live supabase Postgres data â€” no hardcoded dummy records
 export const DEFAULT_ATTENDANCE_SESSIONS: AttendanceSessionRecord[] = [];
 
 export interface InternshipAssignmentRecord {
@@ -678,5 +678,5 @@ export interface InternshipAssignmentRecord {
 // Internship batches are created by HOD through the application
 export const DEFAULT_INTERNSHIP_BATCHES: InternshipBatchRecord[] = [];
 
-// Assignments are created when HOD/Mentor assigns students — no hardcoded dummy data
+// Assignments are created when HOD/Mentor assigns students â€” no hardcoded dummy data
 export const DEFAULT_ASSIGNMENTS: InternshipAssignmentRecord[] = [];

@@ -1,6 +1,6 @@
-import { AuthUser } from '../auth/authUser';
+﻿import { AuthUser } from '../auth/authUser';
 import { AuthorizationPolicy, ForbiddenException } from '../auth/rbac/authorizationPolicy';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 import { StudentRecord, LocationChangeHistoryRecord, canonicalizeInstitutionId } from '../../data/initialData';
 import { auditLogService } from '../audit/auditLogService';
 
@@ -79,7 +79,7 @@ export const DUMMY_LOCATION_IDS = new Set([
   'c0000000-0000-0000-0000-000000000004',
 ]);
 
-// Only the SMVMCH permanent institutional location is kept — all dummy company locations removed.
+// Only the SMVMCH permanent institutional location is kept â€” all dummy company locations removed.
 // Internship locations are added by HOD through the application.
 export const DEFAULT_LOCATIONS: LocationRecord[] = [
   SMVMCH_PERMANENT_LOCATION,
@@ -347,7 +347,7 @@ class LocationRepository {
     };
 
     // Supabase persistence MUST succeed before mutating local state
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const insertRes = await client.from('internship_locations').insert({
         id: newId,
@@ -530,7 +530,7 @@ class LocationRepository {
     };
 
     // Supabase persistence MUST succeed before mutating local state
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const updateRes = await client
         .from('internship_locations')
@@ -707,7 +707,7 @@ class LocationRepository {
       changedAt: now,
     };
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       // Re-point any students currently assigned to this deleted location back to permanent SMVMCH Hospital
       try {
@@ -786,7 +786,7 @@ class LocationRepository {
       changedAt: now,
     };
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const lockRes = await client
         .from('internship_locations')
@@ -907,7 +907,7 @@ class LocationRepository {
     };
 
     // Persist to Supabase when connected; in offline/local browser mode, continue updating local state on network failure
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         if (isPermanent && typeof (client as any).rpc === 'function') {
@@ -994,10 +994,10 @@ class LocationRepository {
   }
 
   /**
-   * Synchronize institutional locations and geofence change history from Neon Postgres.
+   * Synchronize institutional locations and geofence change history from supabase Postgres.
    */
   public async syncFromBackend(): Promise<void> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) return;
 
     try {

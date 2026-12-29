@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/theme/color_schemes.dart';
 import '../../../../shared/widgets/pulse_stat_card.dart';
 import '../../../../shared/widgets/update_banner.dart';
@@ -29,7 +29,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Future<void> _loadMetrics() async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
 
       final results = await Future.wait([
@@ -72,7 +72,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return Scaffold(
       backgroundColor: PulseColors.background,
       appBar: AppBar(
-        title: const Text('Admin Console • SMVMCH'),
+        title: const Text('Admin Console â€¢ SMVMCH'),
         actions: [
           const ProfileAvatarAction(),
           IconButton(
@@ -105,7 +105,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
               );
               if (confirm == true) {
-                await NeonAuthService().signOut();
+                await SupabaseAuthService().signOut();
                 if (context.mounted) {
                   context.go(AppRoutes.login);
                 }

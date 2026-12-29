@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/auth/neon_auth_service.dart';
+import '../../core/auth/supabase_auth_service.dart';
 import '../../core/theme/color_schemes.dart';
 
 /// Mandatory first-login password rotation dialog for temporary credentials.
@@ -9,7 +9,7 @@ class ForcePasswordChangeDialog extends StatefulWidget {
   const ForcePasswordChangeDialog({super.key, required this.email});
 
   static Future<bool> enforceIfRequired(BuildContext context) async {
-    final user = NeonAuthService().cachedProfile;
+    final user = SupabaseAuthService().cachedProfile;
     if (user == null || !user.mustChangePassword) return true;
     final changed = await showDialog<bool>(
       context: context,
@@ -46,7 +46,8 @@ class _ForcePasswordChangeDialogState extends State<ForcePasswordChangeDialog> {
       _error = null;
     });
     try {
-      await NeonAuthService().completeRequiredPasswordChange(_newPassCtrl.text);
+      await SupabaseAuthService()
+          .completeRequiredPasswordChange(_newPassCtrl.text);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -132,7 +133,7 @@ class _ForcePasswordChangeDialogState extends State<ForcePasswordChangeDialog> {
             onPressed: _saving
                 ? null
                 : () async {
-                    await NeonAuthService().signOut();
+                    await SupabaseAuthService().signOut();
                     if (context.mounted) Navigator.of(context).pop(false);
                   },
             child: const Text('Sign Out'),

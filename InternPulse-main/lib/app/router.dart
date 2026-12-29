@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../models/user_role.dart';
 import '../models/internship_model.dart';
-import '../core/auth/neon_auth_service.dart';
+import '../core/auth/supabase_auth_service.dart';
 
 // Authentication
 import '../features/authentication/presentation/screens/login_screen.dart';
@@ -113,7 +113,7 @@ class AppRoutes {
 final appRouter = GoRouter(
   initialLocation: AppRoutes.login,
   redirect: (BuildContext context, GoRouterState state) {
-    final authService = NeonAuthService();
+    final authService = SupabaseAuthService();
     final session = authService.client?.auth.currentSession;
     final isAuthenticated = session != null;
 
@@ -132,8 +132,8 @@ final appRouter = GoRouter(
     // 2. Authenticated user attempting to visit login/register
     if (isAuthenticated && isPublicRoute) {
       // Role is derived from authoritative cached profile first, then user metadata
-      final roleStr =
-          session.user.appMetadata['role'] ?? session.user.userMetadata['role'];
+      final roleStr = session.user.appMetadata['role'] ??
+          session.user.userMetadata?['role'];
       final role =
           authService.cachedProfile?.role ?? UserRole.fromString(roleStr);
       return AppRoutes.getInitialRouteForRole(role);
@@ -141,8 +141,8 @@ final appRouter = GoRouter(
 
     // 3. Role-Based Access Control checks
     if (isAuthenticated) {
-      final roleStr =
-          session.user.appMetadata['role'] ?? session.user.userMetadata['role'];
+      final roleStr = session.user.appMetadata['role'] ??
+          session.user.userMetadata?['role'];
       final role =
           authService.cachedProfile?.role ?? UserRole.fromString(roleStr);
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+﻿import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -7,7 +7,7 @@ import {
 } from '../../profile/profileManagementService';
 import { authService } from '../authService';
 import { fiveCheckAttendanceEngine } from '../../attendance/fiveCheckAttendanceEngine';
-import { setCustomNeonClient } from '../../../lib/neonClient';
+import { setCustomSupabaseClient } from '../../../lib/supabase';
 import { AuthUser } from '../authUser';
 
 const studentUser: AuthUser = {
@@ -39,7 +39,7 @@ const mentorUser: AuthUser = {
 const validPngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x01]);
 const validJpgBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
 
-describe('Phase 44 — Student & Mentor Profile Management & Account Security', () => {
+describe('Phase 44 â€” Student & Mentor Profile Management & Account Security', () => {
   const mockUsers = new Map<string, string>();
   const mockSupabase: any = {
     auth: {
@@ -79,13 +79,13 @@ describe('Phase 44 — Student & Mentor Profile Management & Account Security', 
 
   beforeEach(() => {
     mockUsers.clear();
-    setCustomNeonClient(mockSupabase);
+    setCustomSupabaseClient(mockSupabase);
     profileManagementService.reset();
     fiveCheckAttendanceEngine.reset();
   });
 
   afterEach(() => {
-    setCustomNeonClient(null);
+    setCustomSupabaseClient(null);
   });
 
   it('1-4. Student and Mentor can view and update their own permitted profile fields', async () => {

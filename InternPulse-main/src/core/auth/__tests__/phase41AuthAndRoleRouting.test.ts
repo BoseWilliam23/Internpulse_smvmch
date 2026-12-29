@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+﻿import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { authService } from '../authService';
 import { AuthUser } from '../authUser';
 import { AuthorizationPolicy, ForbiddenException, UnauthorizedException } from '../rbac/authorizationPolicy';
-import { setCustomNeonClient } from '../../../lib/neonClient';
+import { setCustomSupabaseClient } from '../../../lib/supabase';
 import { internshipRepository } from '../../repository/internshipRepository';
 import { StudentRecord } from '../../../data/initialData';
 
@@ -152,7 +152,7 @@ describe('Phase 41: Student & Mentor Login, Provisioning & Role-Based Dashboard 
 
   beforeEach(async () => {
     harness = createIsolatedSupabaseHarness();
-    setCustomNeonClient(harness.client);
+    setCustomSupabaseClient(harness.client);
     await authService.logout();
 
     harness.seedUser(
@@ -200,7 +200,7 @@ describe('Phase 41: Student & Mentor Login, Provisioning & Role-Based Dashboard 
 
   afterEach(async () => {
     await authService.logout();
-    setCustomNeonClient(null);
+    setCustomSupabaseClient(null);
   });
 
   it('1. HOD login succeeds and resolves authoritative HOD role', async () => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import {
   Megaphone,
   Send,
@@ -9,7 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { AuthUser } from '../../core/auth/authUser';
-import { getNeonClient, isNeonConfigured } from '../../lib/neonClient';
+import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
 import { canonicalizeInstitutionId } from '../../data/initialData';
 
 export type NoticeAudience = 'all' | 'students' | 'mentors';
@@ -71,7 +71,7 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
   const loadNotices = useCallback(async () => {
     setLoading(true);
     try {
-      const client = isNeonConfigured ? getNeonClient() : null;
+      const client = isSupabaseConfigured ? getSupabaseClient() : null;
       if (client) {
         const { data, error } = await client
           .from('notices')
@@ -127,7 +127,7 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
 
     setSubmitting(true);
     try {
-      const client = isNeonConfigured ? getNeonClient() : null;
+      const client = isSupabaseConfigured ? getSupabaseClient() : null;
       const deptCode =
         currentUser.departmentCode && currentUser.departmentCode !== 'ADMIN'
           ? currentUser.departmentCode
@@ -185,7 +185,7 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
   const handleDelete = async (id: string) => {
     setFeedback(null);
     try {
-      const client = isNeonConfigured ? getNeonClient() : null;
+      const client = isSupabaseConfigured ? getSupabaseClient() : null;
       if (client && !id.startsWith('local-')) {
         const { error } = await client.from('notices').delete().eq('id', id);
         if (error) throw new Error(error.message);

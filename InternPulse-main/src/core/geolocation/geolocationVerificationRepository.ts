@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Geolocation Verification Repository
  * Sri Manakula Vinayagar Engineering College (SMVEC)
  *
@@ -17,7 +17,7 @@ import {
   GeolocationVerificationEngine,
   geolocationVerificationEngine,
 } from './geolocationVerificationEngine';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 import { AuthUser } from '../auth/authUser';
 import { AuthorizationPolicy } from '../auth/rbac/authorizationPolicy';
 
@@ -85,7 +85,7 @@ export class GeolocationVerificationRepository {
     this.inMemoryRecords.push(newRecord);
 
     // Optional Supabase cloud synchronization
-    const supabase = getNeonClient();
+    const supabase = getSupabaseClient();
     if (supabase) {
       try {
         await supabase.from('location_verifications').insert({

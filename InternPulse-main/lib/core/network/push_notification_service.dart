@@ -1,8 +1,8 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import '../auth/neon_auth_service.dart';
+import '../auth/supabase_auth_service.dart';
 
 /// Top-level background message handler required by Firebase Messaging
 @pragma('vm:entry-point')
@@ -149,13 +149,13 @@ class PushNotificationService {
     }
   }
 
-  /// Registers the current APNs/FCM device token in Neon (`public.fcm_device_tokens`)
+  /// Registers the current APNs/FCM device token in Supabase (`public.fcm_device_tokens`)
   /// so backend alerts and HOD notices can target this iOS or Android device.
   Future<void> registerDeviceTokenWithBackend(String userId) async {
     final token = _fcmToken;
     if (token == null || token.isEmpty || userId.trim().isEmpty) return;
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
       final platform = (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS)
           ? 'ios'

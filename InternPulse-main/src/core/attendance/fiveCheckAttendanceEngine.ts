@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Phase 42 Authoritative 5-Check Randomized Geofence Attendance Engine
  * Sri Manakula Vinayagar Engineering College (SMVEC)
  *
@@ -7,7 +7,7 @@
  * verification rules for offline/local/test execution.
  */
 
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 import { AuthUser } from '../auth/authUser';
 import { AuthorizationPolicy, ForbiddenException } from '../auth/rbac/authorizationPolicy';
 import { auditLogService } from '../audit/auditLogService';
@@ -138,7 +138,7 @@ export interface GeofenceVerificationInput {
   connectivityStatus?: 'WIFI' | 'CELLULAR' | 'OFFLINE';
   failureReason?: string;
   nonce?: string;
-  /** Optional tampered coordinates from untrusted client — always ignored in favor of canonical SMVMCH */
+  /** Optional tampered coordinates from untrusted client â€” always ignored in favor of canonical SMVMCH */
   clientSuppliedTargetLat?: number;
   clientSuppliedTargetLng?: number;
 }
@@ -501,7 +501,7 @@ export class FiveCheckAttendanceEngine {
       }
     }
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client && typeof (client as any).rpc === 'function' && caller?.id) {
       const rpcRes = await (client as any).rpc('start_internship_session', {
         p_latitude: input.latitude,
@@ -534,7 +534,7 @@ export class FiveCheckAttendanceEngine {
       throw new Error('ACTIVE_SESSION_EXISTS: An active internship session is already running.');
     }
     if (existing && existing.sessionStatus === 'COMPLETED') {
-      throw new Error('SESSION_ALREADY_COMPLETED: Today’s internship session is already completed and cannot be restarted.');
+      throw new Error('SESSION_ALREADY_COMPLETED: Todayâ€™s internship session is already completed and cannot be restarted.');
     }
 
     const verification = this.verifyStudentLocation(input, new Date());
@@ -591,7 +591,7 @@ export class FiveCheckAttendanceEngine {
     const key = this.sessionKey(studentId, targetDate);
     const current = this.sessions.get(key);
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client && typeof (client as any).rpc === 'function' && caller?.id) {
       const rpcRes = await (client as any).rpc('end_internship_session', {
         p_session_id: current?.sessionId || null,
@@ -641,14 +641,14 @@ export class FiveCheckAttendanceEngine {
   }
 
   /**
-   * Synchronizes student session & 3-check state from Neon Postgres backend RPC.
+   * Synchronizes student session & 3-check state from supabase Postgres backend RPC.
    */
   public async syncStudentProgressFromBackend(
     studentId: string,
     targetDate: string = new Date().toISOString().slice(0, 10),
     caller?: AuthUser
   ): Promise<FiveCheckSessionProgress | null> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client || typeof (client as any).rpc !== 'function' || !caller?.id) {
       return null;
     }
@@ -702,7 +702,7 @@ export class FiveCheckAttendanceEngine {
     const windowMinutes = Math.max(5, Math.min(30, Math.round(options?.windowMinutes ?? 15)));
     const reason = options?.reason?.trim() || null;
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client && typeof (client as any).rpc === 'function') {
       const res = await (client as any).rpc('hod_trigger_student_check', {
         p_student_identifier: cleanId,
@@ -779,7 +779,7 @@ export class FiveCheckAttendanceEngine {
     departmentCode?: string,
     targetDate?: string
   ): Promise<{ sessions: any[]; alerts: any[]; geofence?: any } | null> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client || typeof (client as any).rpc !== 'function') {
       return null;
     }
@@ -867,7 +867,7 @@ export class FiveCheckAttendanceEngine {
   ): FiveCheckSessionProgress {
     const key = this.sessionKey(studentId, targetDate);
     const existing = this.sessions.get(key);
-    if (!existing && typeof window !== 'undefined' && getNeonClient()) {
+    if (!existing && typeof window !== 'undefined' && getSupabaseClient()) {
       const geofence = this.getCanonicalGeofence();
       return {
         sessionId: null,
@@ -966,8 +966,8 @@ export class FiveCheckAttendanceEngine {
 
     const verification = this.verifyStudentLocation(input, now);
 
-    // Authoritative Neon Postgres RPC persistence
-    const client = getNeonClient();
+    // Authoritative supabase Postgres RPC persistence
+    const client = getSupabaseClient();
     if (client && typeof (client as any).rpc === 'function' && /^[0-9a-f-]{36}$/i.test(checkId)) {
       const rpcRes = await (client as any).rpc('submit_geofence_check_result', {
         p_schedule_id: checkId,

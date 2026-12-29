@@ -1,4 +1,4 @@
-/**
+﻿/**
  * InternPulse Production Notification Service
  * Sri Manakula Vinayagar Engineering College (SMVEC)
  *
@@ -23,7 +23,7 @@ import {
 } from './notificationTypes';
 import { FcmGateway, fcmGateway } from './fcmGateway';
 import { NotificationAuthorizationPolicy } from './notificationAuthorizationPolicy';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 import { AuthUser } from '../auth/authUser';
 import { AuthorizationPolicy, ForbiddenException } from '../auth/rbac/authorizationPolicy';
 import { canonicalizeInstitutionId } from '../../data/initialData';

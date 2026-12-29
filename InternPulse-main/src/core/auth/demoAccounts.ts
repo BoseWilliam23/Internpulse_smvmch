@@ -1,4 +1,4 @@
-import { getNeonClient } from '../../lib/neonClient';
+﻿import { getSupabaseClient } from '../../lib/supabase';
 
 export const COLLEGE_NAME = 'Sri Manakula Vinayagar Medical College & Hospital';
 export const INSTITUTION_CODE = 'SMVMCH';
@@ -29,6 +29,6 @@ export async function fetchNeonLiveSampleLogins(): Promise<{
   mentors: SampleLoginItem[];
   students: SampleLoginItem[];
 }> {
-  void getNeonClient;
+  void getSupabaseClient;
   return { hods: [], mentors: [], students: [] };
 }

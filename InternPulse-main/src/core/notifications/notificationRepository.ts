@@ -1,11 +1,11 @@
-/**
+﻿/**
  * Notification Repository
  * Sri Manakula Vinayagar Engineering College (SMVEC)
  */
 
 import { NotificationRecord, NotificationEventType, NotificationCategory } from './notificationTypes';
 import { NotificationService, notificationService } from './notificationService';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 
 export interface NotificationFilterOptions {
   category?: NotificationCategory;
@@ -25,7 +25,7 @@ export class NotificationRepository {
     recipientId: string,
     options: NotificationFilterOptions = {}
   ): Promise<NotificationRecord[]> {
-    const supabase = getNeonClient();
+    const supabase = getSupabaseClient();
     if (supabase) {
       try {
         let query = supabase
@@ -56,7 +56,7 @@ export class NotificationRepository {
   }
 
   public async markAsRead(notificationId: string, recipientId: string): Promise<boolean> {
-    const supabase = getNeonClient();
+    const supabase = getSupabaseClient();
     if (supabase) {
       try {
         await supabase
@@ -73,7 +73,7 @@ export class NotificationRepository {
   }
 
   public async markAllAsRead(recipientId: string): Promise<number> {
-    const supabase = getNeonClient();
+    const supabase = getSupabaseClient();
     if (supabase) {
       try {
         await supabase
@@ -90,7 +90,7 @@ export class NotificationRepository {
   }
 
   public async getUnreadCount(recipientId: string): Promise<number> {
-    const supabase = getNeonClient();
+    const supabase = getSupabaseClient();
     if (supabase) {
       try {
         const res = await supabase

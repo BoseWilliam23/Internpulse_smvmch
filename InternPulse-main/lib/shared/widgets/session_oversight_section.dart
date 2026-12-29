@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../core/theme/color_schemes.dart';
-import '../../repositories/neon_verification_repository.dart';
+import '../../repositories/supabase_verification_repository.dart';
 
 class SessionOversightSection extends StatefulWidget {
   final bool isHod;
@@ -109,7 +109,7 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                     Text(
                       widget.isHod
                           ? 'Institution Sessions & 3-Check Monitor'
-                          : 'Assigned Students — Sessions & 3 Checks',
+                          : 'Assigned Students â€” Sessions & 3 Checks',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -117,7 +117,7 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                       ),
                     ),
                     Text(
-                      'Active: $activeCount • Total Records: ${_sessions.length} • Alerts: ${_alerts.length}',
+                      'Active: $activeCount â€¢ Total Records: ${_sessions.length} â€¢ Alerts: ${_alerts.length}',
                       style: const TextStyle(
                         fontSize: 11,
                         color: PulseColors.onSurfaceVariant,
@@ -165,7 +165,7 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
-                        '• ${a['student_name'] ?? 'Student'} (${a['register_number'] ?? ''}): ${a['verification_result'] ?? ''} — ${a['remarks'] ?? ''}',
+                        'â€¢ ${a['student_name'] ?? 'Student'} (${a['register_number'] ?? ''}): ${a['verification_result'] ?? ''} â€” ${a['remarks'] ?? ''}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -249,7 +249,7 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${s['session_date'] ?? ''} • Start ${_fmtTime(s['started_at'])} • End ${_fmtTime(s['ended_at'])}',
+                        '${s['session_date'] ?? ''} â€¢ Start ${_fmtTime(s['started_at'])} â€¢ End ${_fmtTime(s['ended_at'])}',
                         style: const TextStyle(
                           fontSize: 11,
                           color: PulseColors.onSurfaceVariant,

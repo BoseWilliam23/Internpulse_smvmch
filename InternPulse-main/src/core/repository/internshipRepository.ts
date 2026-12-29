@@ -20,12 +20,12 @@ import {
   canonicalizeInstitutionId
 } from '../../data/initialData';
 import { 
-  getNeonClient, 
-  isNeonConfigured, 
+  getSupabaseClient, 
+  isSupabaseConfigured, 
   DbStudent, 
   DbMentor, 
   DbHod 
-} from '../../lib/neonClient';
+} from '../../lib/supabase';
 import { AuthUser } from '../auth/authUser';
 import { 
   AuthorizationPolicy, 
@@ -302,8 +302,8 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
           'smvec_departments_list',
         ];
         legacyKeys.forEach((k) => localStorage.removeItem(k));
-        if (isNeonConfigured) {
-          // Always hydrate fresh from Neon Postgres when connected; never retain stale cached dummy rows
+        if (isSupabaseConfigured) {
+          // Always hydrate fresh from supabase Postgres when connected; never retain stale cached dummy rows
           [
             STORAGE_KEY,
             MENTORS_STORAGE_KEY,
@@ -321,14 +321,14 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     }
 
     this.loadFromStorage();
-    if (isNeonConfigured) {
+    if (isSupabaseConfigured) {
       this.syncWithSupabase();
       this.initRealtimeSubscription();
     }
   }
 
   public isConfigured(): boolean {
-    return isNeonConfigured;
+    return isSupabaseConfigured;
   }
 
   public getSyncStatus() {
@@ -519,7 +519,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
   // SUPABASE REALTIME & SYNC ENGINE
   // ====================================================
   public async syncWithSupabase(): Promise<void> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) return;
 
     this.isSyncing = true;
@@ -735,7 +735,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
   }
 
   private initRealtimeSubscription(): void {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) return;
 
     try {
@@ -1010,7 +1010,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const mentorPayload = {
         mentor_id: mentor.id,
@@ -1068,7 +1068,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       // Unassign any students linked to this mentor in cloud database
       await client.from('students').update({ mentor_id: null }).eq('mentor_id', existing.id);
@@ -1079,7 +1079,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
         throw new Error(`Failed to delete mentor from cloud: ${delMentorErr.message}`);
       }
       if (typeof (client.auth as any)?.adminDeleteUser === 'function') {
-        const { error: authDelErr } = await client.auth.adminDeleteUser({
+        const { error: authDelErr } = await (client.auth as any).adminDeleteUser({
           email: existing.email,
           mentorId: existing.id,
         });
@@ -1107,14 +1107,14 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const { error: delStuErr } = await client.from('students').delete().eq('student_id', existing.studentId);
       if (delStuErr) {
         throw new Error(`Failed to delete student from cloud: ${delStuErr.message}`);
       }
       if (typeof (client.auth as any)?.adminDeleteUser === 'function') {
-        const { error: authDelErr } = await client.auth.adminDeleteUser({
+        const { error: authDelErr } = await (client.auth as any).adminDeleteUser({
           email: existing.email,
           studentId: existing.studentId,
         });
@@ -1291,7 +1291,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('departments').insert({
@@ -1333,7 +1333,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -1365,7 +1365,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -1420,7 +1420,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -1445,7 +1445,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
   public async fetchPublicRegistrationDepartments(
     institutionId = 'a0000000-0000-0000-0000-000000000001'
   ): Promise<Array<{ id: string; code: string; name: string }>> {
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     const canonInst = canonicalizeInstitutionId(institutionId);
     if (client) {
       try {
@@ -1535,7 +1535,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const payload = {
         id: record.id,
@@ -1583,7 +1583,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       await client
         .from('departments')
@@ -1612,7 +1612,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       await client.from('departments').delete().eq('id', existing.id);
     }
@@ -1850,7 +1850,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -1948,7 +1948,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('internship_batches').insert({
@@ -2057,7 +2057,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -2142,7 +2142,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -2236,7 +2236,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('student_department_transfers').insert({
@@ -2595,8 +2595,8 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    // Push daily work log directly to Neon Cloud Postgres using exact schema columns
-    const client = getNeonClient();
+    // Push daily work log directly to supabase Cloud Postgres using exact schema columns
+    const client = getSupabaseClient();
     if (client) {
       const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const profileUuid =
@@ -2667,7 +2667,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const payload = {
         student_id: student.studentId,
@@ -2741,7 +2741,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client && newStudents.length > 0) {
       const rows = newStudents.map(student => ({
         student_id: student.studentId,
@@ -2866,7 +2866,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.notifyListeners();
 
     // Persist to Supabase if configured
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('profiles').insert({
@@ -2989,7 +2989,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.notifyListeners();
 
     // Supabase bulk sync if client available
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client && imported.length > 0) {
       try {
         const profilePayloads = imported.map(s => ({
@@ -3046,7 +3046,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.notifyListeners();
 
     // Sync to Supabase
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -3258,7 +3258,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.notifyListeners();
 
     // 9. Sync to Supabase
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('internship_assignments').insert({
@@ -3382,7 +3382,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -3506,7 +3506,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.notifyListeners();
 
     // Push to Supabase internship_assignments
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('internship_assignments').insert({
@@ -3633,7 +3633,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     this.persistToStorage();
     this.notifyListeners();
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -3692,7 +3692,7 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
       this.persistToStorage();
       this.notifyListeners();
 
-      const client = getNeonClient();
+      const client = getSupabaseClient();
       if (client) {
         const { error: stuErr } = await client
           .from('students')

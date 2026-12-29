@@ -1,12 +1,12 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
-import '../auth/neon_auth_service.dart';
+import '../auth/supabase_auth_service.dart';
 import '../geolocation/geolocation_types.dart';
 import '../geolocation/mobile_location_service.dart';
-import '../../repositories/neon_verification_repository.dart';
+import '../../repositories/supabase_verification_repository.dart';
 
 const String kGeofenceCheckTask = 'in.ac.smvmch.internpulse.geofence_check';
 const String kWindowSyncTask = 'in.ac.smvmch.internpulse.window_sync';
@@ -20,7 +20,7 @@ void callbackDispatcher() {
     debugPrint('[Workmanager] Executing background task: $taskName');
 
     try {
-      final auth = NeonAuthService();
+      final auth = SupabaseAuthService();
       await auth.initialize();
       final user = auth.client?.auth.currentUser;
       if (user == null) {
@@ -117,7 +117,7 @@ class MobileWorkmanagerService {
   }
 
   /// Registers best-effort background sync with the authoritative 3-check backend schedule.
-  /// Never tracks GPS continuously — only captures once when a backend window opens.
+  /// Never tracks GPS continuously â€” only captures once when a backend window opens.
   Future<void> syncWithBackendSchedule() async {
     try {
       await Workmanager().registerPeriodicTask(

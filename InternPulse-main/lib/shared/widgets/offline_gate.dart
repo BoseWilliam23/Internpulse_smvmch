@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import '../../core/config/neon_config.dart';
+import '../../core/config/supabase_config.dart';
 import '../screens/offline_screen.dart';
 
 class OfflineGate extends StatefulWidget {
@@ -54,10 +54,11 @@ class _OfflineGateState extends State<OfflineGate> with WidgetsBindingObserver {
     bool online = false;
 
     try {
-      final base = NeonConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
-      final res = await http
-          .get(Uri.parse('$base/livez'))
-          .timeout(const Duration(seconds: 4));
+      final base = SupabaseConfig.supabaseUrl.replaceAll(RegExp(r'/+$'), '');
+      final res = await http.get(
+        Uri.parse('$base/rest/v1/'),
+        headers: {'apikey': SupabaseConfig.supabaseAnonKey},
+      ).timeout(const Duration(seconds: 4));
       if (res.statusCode >= 200 && res.statusCode < 500) {
         online = true;
       }

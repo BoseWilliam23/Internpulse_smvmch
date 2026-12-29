@@ -11,7 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   
-  # Centralized Neon Lakebase Backend & Auth
+  # Centralized Supabase Backend & Auth
+  supabase_flutter: ^2.8.0
   http: ^1.2.2
   shared_preferences: ^2.3.2
   

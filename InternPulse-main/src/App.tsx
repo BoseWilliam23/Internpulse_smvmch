@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+﻿import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { 
   LogOut, 
   ShieldAlert,
@@ -262,7 +262,7 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Re-sync repositories and own profile with Neon whenever an authenticated user logs in or restores session
+  // Re-sync repositories and own profile with supabase whenever an authenticated user logs in or restores session
   useEffect(() => {
     if (currentUser?.id) {
       internshipRepository.syncWithSupabase();

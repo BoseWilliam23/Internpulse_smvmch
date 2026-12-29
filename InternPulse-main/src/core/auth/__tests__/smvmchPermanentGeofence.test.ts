@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+﻿import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import * as neonModule from '../../../lib/neonClient';
+import * as neonModule from '../../../lib/supabase';
 import { SMVMCH_CANONICAL_COORDINATES as GEO_TYPES_SMVMCH } from '../../geolocation/geolocationTypes';
 import {
   locationRepository,
@@ -375,7 +375,7 @@ describe('SMVMCH Permanent Immutable Institutional Geofence Tests', () => {
   });
 
   // --------------------------------------------------------------------------
-  // TEST SUITE 8: PHASE 27 HARDENING — SINGLE LOCATION, HOD-ONLY, PERSISTENCE & CONSISTENCY
+  // TEST SUITE 8: PHASE 27 HARDENING â€” SINGLE LOCATION, HOD-ONLY, PERSISTENCE & CONSISTENCY
   // --------------------------------------------------------------------------
   describe('8. Phase 27 Hardening: Single Location, HOD-Only, Persistence & Cross-Platform Consistency', () => {
     afterEach(() => {
@@ -492,7 +492,7 @@ describe('SMVMCH Permanent Immutable Institutional Geofence Tests', () => {
         }),
       };
 
-      vi.spyOn(neonModule, 'getNeonClient').mockReturnValue(mockClientUpdateFail as any);
+      vi.spyOn(neonModule, 'getSupabaseClient').mockReturnValue(mockClientUpdateFail as any);
 
       await expect(
         locationRepository.updateGeofenceRadius(
@@ -521,7 +521,7 @@ describe('SMVMCH Permanent Immutable Institutional Geofence Tests', () => {
         }),
       };
 
-      vi.spyOn(neonModule, 'getNeonClient').mockReturnValue(mockClientAuditFail as any);
+      vi.spyOn(neonModule, 'getSupabaseClient').mockReturnValue(mockClientAuditFail as any);
 
       await expect(
         locationRepository.updateGeofenceRadius(

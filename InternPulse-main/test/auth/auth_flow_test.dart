@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:internpulse/core/auth/auth_state.dart';
 import 'package:internpulse/models/user_model.dart';
 import 'package:internpulse/models/user_role.dart';
@@ -59,7 +59,7 @@ void main() {
       expect(serialized['departmentCode'], 'CSEBS');
     });
 
-    test('UserModel maps snake_case Neon fields correctly', () {
+    test('UserModel maps snake_case Supabase fields correctly', () {
       final map = {
         'full_name': 'Dr. S. Ramesh',
         'role': 'hod',

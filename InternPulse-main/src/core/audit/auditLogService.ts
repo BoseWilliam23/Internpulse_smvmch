@@ -1,6 +1,6 @@
-/**
+﻿/**
  * InternPulse Administrative Audit Logging Service
- * Sri Manakula Vinayagar Engineering College (Autonomous) — SMVEC
+ * Sri Manakula Vinayagar Engineering College (Autonomous) â€” SMVEC
  *
  * Implements immutable audit logging for sensitive governance, administrative,
  * and data protection actions:
@@ -15,7 +15,7 @@
 import { AuthUser } from '../auth/authUser';
 import { AuthorizationPolicy, ForbiddenException, UnauthorizedException } from '../auth/rbac/authorizationPolicy';
 import { canonicalizeInstitutionId } from '../../data/initialData';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 
 export type SensitiveAdminAction =
   | 'STUDENT_BULK_IMPORT'
@@ -95,7 +95,7 @@ export class AuditLogService {
     this.inMemoryLogs.unshift(entry);
 
     // Sync with Supabase public.audit_logs table
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('audit_logs').insert({

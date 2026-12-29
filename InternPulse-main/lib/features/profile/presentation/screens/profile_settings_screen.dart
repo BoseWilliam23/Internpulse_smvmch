@@ -1,8 +1,8 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/network/neon_api_client.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/update/app_update_service.dart';
 import '../../../../shared/widgets/profile_avatar_action.dart';
 
@@ -54,7 +54,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _loadProfile() async {
-    final client = NeonAuthService().client;
+    final client = SupabaseAuthService().client;
     final user = client?.auth.currentUser;
     if (client == null || user == null) {
       setState(() => _loading = false);
@@ -78,7 +78,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         _email = (profile['email'] ?? user.email ?? '').toString();
         final rawDept = (profile['department_code'] ?? 'ALLIED').toString();
         _dept = rawDept == 'ADMIN' || rawDept == 'UNASSIGNED'
-            ? 'ALLIED — Department of Allied Sciences'
+            ? 'ALLIED â€” Department of Allied Sciences'
             : rawDept;
         _registerOrMentorId =
             (profile['student_id'] ?? profile['mentor_id'] ?? '').toString();
@@ -129,7 +129,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _pickAndUploadPhoto(ImageSource source) async {
-    final client = NeonAuthService().client;
+    final client = SupabaseAuthService().client;
     final user = client?.auth.currentUser;
     if (client == null || user == null) return;
 
@@ -177,7 +177,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _removePhoto() async {
-    final client = NeonAuthService().client;
+    final client = SupabaseAuthService().client;
     final user = client?.auth.currentUser;
     if (client == null || user == null) return;
 
@@ -197,7 +197,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _savePersonalInfo() async {
-    final client = NeonAuthService().client;
+    final client = SupabaseAuthService().client;
     final user = client?.auth.currentUser;
     if (client == null || user == null) return;
 
@@ -240,7 +240,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _changePassword() async {
-    final client = NeonAuthService().client;
+    final client = SupabaseAuthService().client;
     final user = client?.auth.currentUser;
     if (client == null || user == null || user.email == null) return;
 
@@ -263,7 +263,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       _newPwController.clear();
       _confirmPwController.clear();
       _showSnack('Password changed successfully.', false);
-    } on NeonAuthException {
+    } on AuthException {
       _showSnack('Current password is incorrect.', true);
     } catch (_) {
       _showSnack('Unable to change password. Please try again.', true);
@@ -273,7 +273,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _signOutOthers() async {
-    final client = NeonAuthService().client;
+    final client = SupabaseAuthService().client;
     if (client == null) return;
     await client.auth.signOut(scope: SignOutScope.others);
     _showSnack('All other device sessions have been signed out.', false);
@@ -346,7 +346,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-              'Account: $_email • $_dept${_registerOrMentorId.isNotEmpty ? ' • $_registerOrMentorId' : ''}',
+              'Account: $_email â€¢ $_dept${_registerOrMentorId.isNotEmpty ? ' â€¢ $_registerOrMentorId' : ''}',
               style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 12),
           TextField(

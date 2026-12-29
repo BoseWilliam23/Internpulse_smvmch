@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+﻿import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { authService } from '../authService';
-import { setCustomNeonClient, DbProfile } from '../../../lib/neonClient';
+import { setCustomSupabaseClient, DbProfile } from '../../../lib/supabase';
 import { UserRole } from '../authUser';
 
 // ==============================================================================
@@ -221,7 +221,7 @@ describe('Phase 1: Production-Oriented Centralized Authentication & Authorizatio
 
   beforeEach(async () => {
     engine = createMockSupabaseEngine();
-    setCustomNeonClient(engine.mockClient as any);
+    setCustomSupabaseClient(engine.mockClient as any);
     await authService.logout();
   });
 

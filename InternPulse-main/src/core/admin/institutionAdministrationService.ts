@@ -1,6 +1,6 @@
-/**
+﻿/**
  * ============================================================================
- * INTERNPULSE — PHASE 18C: INSTITUTION ADMINISTRATION & PROVISIONING SERVICE
+ * INTERNPULSE â€” PHASE 18C: INSTITUTION ADMINISTRATION & PROVISIONING SERVICE
  * Handles Platform Super Admin Operations, Multi-Institution Registration,
  * Safe/Idempotent Tenant Provisioning, Scoped Governance & Audit Trails.
  * ============================================================================
@@ -32,7 +32,7 @@ import {
   canonicalizeInstitutionId 
 } from '../../data/initialData';
 import { internshipRepository } from '../repository/internshipRepository';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 
 export interface SubmitRegistrationRequestParams {
   institutionName: string;
@@ -228,7 +228,7 @@ export class InstitutionAdministrationService {
       }
     );
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('institution_registration_requests').insert({
@@ -374,7 +374,7 @@ export class InstitutionAdministrationService {
       }
     );
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -556,7 +556,7 @@ export class InstitutionAdministrationService {
         }
       );
 
-      const client = getNeonClient();
+      const client = getSupabaseClient();
       if (client) {
         try {
           await client.from('institutions').upsert({
@@ -671,7 +671,7 @@ export class InstitutionAdministrationService {
       }
     );
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -731,7 +731,7 @@ export class InstitutionAdministrationService {
       }
     );
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -1013,7 +1013,7 @@ export class InstitutionAdministrationService {
 
     this.platformAuditLogs.unshift(log);
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         client.from('platform_audit_logs').insert({

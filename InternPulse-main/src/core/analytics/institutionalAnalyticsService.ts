@@ -1,6 +1,6 @@
-/**
+﻿/**
  * ============================================================================
- * INTERNPULSE — PHASE 17E: INSTITUTIONAL ANALYTICS & CROSS-DEPARTMENT REPORTING
+ * INTERNPULSE â€” PHASE 17E: INSTITUTIONAL ANALYTICS & CROSS-DEPARTMENT REPORTING
  * Real Database Record Aggregation, Canonical Verification Outcome Distinction,
  * Formula-Injection-Protected Multi-Format Exports (PDF, CSV, Excel),
  * and Strict Role-Based Authorization Scoping.
@@ -33,7 +33,7 @@ import { locationRepository } from '../repository/locationRepository';
 import { geolocationVerificationRepository } from '../geolocation/geolocationVerificationRepository';
 import { verificationSchedulerRepository } from '../scheduler/verificationSchedulerRepository';
 import { notificationService } from '../notifications/notificationService';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 import { CsvSecurity } from '../utils/csvSecurity';
 import { auditLogService } from '../audit/auditLogService';
 
@@ -86,7 +86,7 @@ export class InstitutionalAnalyticsService {
     const attendingTotal = presentCount + lateCount + halfDayCount;
     const overallAttendanceRate = totalSessions > 0 ? Math.round((attendingTotal / totalSessions) * 1000) / 10 : 0;
 
-    // Verification Outcome Classification (ACTUAL REAL RECORDS — NEVER FABRICATED)
+    // Verification Outcome Classification (ACTUAL REAL RECORDS â€” NEVER FABRICATED)
     const studentIdSet = new Set(students.map((s) => s.studentId.toLowerCase()));
     const verificationsAll = await geolocationVerificationRepository.getVerificationHistory({
       startDate: dateRange?.startDate,
@@ -594,7 +594,7 @@ export class InstitutionalAnalyticsService {
       case 'student_dossier': {
         const stId = options.studentId || caller.studentId || caller.id;
         const data = await this.getStudentAnalytics(stId, caller);
-        title = `SMVMCH Student Internship Dossier — ${data.studentName} (${data.studentId})`;
+        title = `SMVMCH Student Internship Dossier â€” ${data.studentName} (${data.studentId})`;
         headers = ['Field', 'Details'];
         rows = [
           ['Register Number', data.studentId],
@@ -680,7 +680,7 @@ export class InstitutionalAnalyticsService {
       pdfLines.push('');
       pdfLines.push('================================================================================');
       pdfLines.push('SECURITY NOTICE: This document contains confidential institutional data.');
-      pdfLines.push('InternPulse Verification System — Real-Time Geofence Integrity Engine');
+      pdfLines.push('InternPulse Verification System â€” Real-Time Geofence Integrity Engine');
       pdfLines.push('================================================================================');
       content = pdfLines.join('\n');
     }
@@ -708,7 +708,7 @@ export class InstitutionalAnalyticsService {
     this.exportLogs.unshift(logRecord);
 
     // Sync to Supabase
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('report_export_logs').insert({

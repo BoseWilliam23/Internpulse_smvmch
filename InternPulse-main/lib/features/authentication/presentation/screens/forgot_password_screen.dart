@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/auth/neon_auth_service.dart';
+import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/theme/color_schemes.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -38,7 +38,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
 
     try {
-      await NeonAuthService().resetPassword(email);
+      await SupabaseAuthService().resetPassword(email);
       if (!mounted) return;
       setState(() {
         _isLoading = false;

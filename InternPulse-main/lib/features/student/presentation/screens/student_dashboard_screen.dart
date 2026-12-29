@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +7,7 @@ import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/constants/status_constants.dart';
 import '../../../../core/geolocation/geolocation_types.dart';
 import '../../../../core/geolocation/mobile_location_service.dart';
-import '../../../../repositories/neon_verification_repository.dart';
+import '../../../../repositories/supabase_verification_repository.dart';
 import '../../../../core/theme/color_schemes.dart';
 import '../../../../core/update/app_update_service.dart';
 import '../../../../shared/widgets/force_password_change_dialog.dart';
@@ -260,7 +260,7 @@ class _StudentDashboardScreenState
               CircularProgressIndicator(),
               SizedBox(height: 16),
               Text(
-                'Connecting to SMVMCH Neon backend...',
+                'Connecting to SMVMCH Supabase backend...',
                 style: TextStyle(
                     fontSize: 13, color: PulseColors.onSurfaceVariant),
               ),
@@ -325,7 +325,7 @@ class _StudentDashboardScreenState
               children: [
                 const AppUpdateBanner(),
 
-                // Profile Header Card (Dynamic from Neon profiles)
+                // Profile Header Card (Dynamic from Supabase profiles)
                 _buildProfileHeaderCard(data),
 
                 if (_locationPermission != LocationPermissionStatus.granted ||
@@ -511,7 +511,7 @@ class _StudentDashboardScreenState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'SMVMCH • ${data.profile.departmentCode} Dept • ID: ${data.profile.studentId ?? "Registered"}',
+                  'SMVMCH â€¢ ${data.profile.departmentCode} Dept â€¢ ID: ${data.profile.studentId ?? "Registered"}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -575,7 +575,7 @@ class _StudentDashboardScreenState
                       ),
                     ),
                     Text(
-                      '${assignment.role} • $locationName',
+                      '${assignment.role} â€¢ $locationName',
                       style: const TextStyle(
                         fontSize: 12,
                         color: PulseColors.onSurfaceVariant,
@@ -810,9 +810,9 @@ class _StudentDashboardScreenState
                   children: [
                     Text(
                       isCompleted
-                          ? 'Internship Session • COMPLETED'
+                          ? 'Internship Session â€¢ COMPLETED'
                           : isActive
-                              ? 'Internship Session • ACTIVE'
+                              ? 'Internship Session â€¢ ACTIVE'
                               : 'Internship Session (${radius}m Geofence)',
                       style: const TextStyle(
                           fontSize: 14,
@@ -821,9 +821,9 @@ class _StudentDashboardScreenState
                     ),
                     Text(
                       isCompleted
-                          ? 'Started ${formatTime(startedAtRaw)} • Ended ${formatTime(endedAtRaw)} • ${data.sessionProgress?['inside_count'] ?? 0}/3 Passed'
+                          ? 'Started ${formatTime(startedAtRaw)} â€¢ Ended ${formatTime(endedAtRaw)} â€¢ ${data.sessionProgress?['inside_count'] ?? 0}/3 Passed'
                           : isActive
-                              ? 'Started at ${formatTime(startedAtRaw)} • 3 random checks managed by server'
+                              ? 'Started at ${formatTime(startedAtRaw)} â€¢ 3 random checks managed by server'
                               : 'Start your session inside the SMVMCH geofence to schedule 3 random checks',
                       style: const TextStyle(
                           fontSize: 11, color: PulseColors.onSurfaceVariant),
@@ -885,7 +885,7 @@ class _StudentDashboardScreenState
                           ),
                           if (chk['completed_at'] != null)
                             Text(
-                              'Recorded $completedAt${dist != null ? ' • ${dist}m' : ''}',
+                              'Recorded $completedAt${dist != null ? ' â€¢ ${dist}m' : ''}',
                               style: const TextStyle(
                                 fontSize: 10,
                                 color: PulseColors.onSurfaceVariant,

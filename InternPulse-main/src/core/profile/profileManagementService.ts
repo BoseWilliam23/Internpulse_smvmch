@@ -1,9 +1,9 @@
-/**
- * Phase 44 — Self-Service Profile & Account Management Service
+﻿/**
+ * Phase 44 â€” Self-Service Profile & Account Management Service
  * Sri Manakula Vinayagar Engineering College (SMVEC)
  */
 
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 import { AuthUser } from '../auth/authUser';
 import { authService } from '../auth/authService';
 import { AuthorizationPolicy, ForbiddenException } from '../auth/rbac/authorizationPolicy';
@@ -43,7 +43,7 @@ export interface EditableProfileInput {
   address?: string;
   designation?: string;
   avatarUrl?: string | null;
-  // Restricted fields — always rejected if supplied by student/mentor
+  // Restricted fields â€” always rejected if supplied by student/mentor
   role?: unknown;
   institutionId?: unknown;
   departmentId?: unknown;
@@ -251,7 +251,7 @@ export class ProfileManagementService {
   }
 
   /**
-   * Hydrates the authenticated user's profile, preferences, and privacy settings from Neon Postgres.
+   * Hydrates the authenticated user's profile, preferences, and privacy settings from supabase Postgres.
    */
   public async loadOwnProfileFromBackend(targetUserId: string, caller: AuthUser): Promise<UserProfileRecord> {
     AuthorizationPolicy.validateIdentity(caller);
@@ -260,7 +260,7 @@ export class ProfileManagementService {
     }
 
     const base = this.getOwnProfile(targetUserId, caller);
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(caller.id)) {
       return base;
     }
@@ -352,7 +352,7 @@ export class ProfileManagementService {
       updatedAt: new Date().toISOString(),
     };
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(caller.id)) {
       const { error } = await client
         .from('profiles')
@@ -407,7 +407,7 @@ export class ProfileManagementService {
     const safePath = `${caller.id}/avatar_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
     let finalAvatarRef = previewDataUrl || `storage://profile-avatars/${safePath}`;
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const blob = new Blob([bytes.buffer as ArrayBuffer], { type: declaredMime || `image/${ext === 'jpg' ? 'jpeg' : ext}` });
       const { error: uploadErr } = await client.storage
@@ -449,7 +449,7 @@ export class ProfileManagementService {
     }
     this.validatePasswordStrength(newPassword, confirmPassword);
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const { error: verifyErr } = await client.auth.signInWithPassword({
         email: caller.email,
@@ -501,7 +501,7 @@ export class ProfileManagementService {
       securityAlerts: true,
     };
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const { error } = await client.from('user_notification_preferences').upsert(
         {
@@ -549,7 +549,7 @@ export class ProfileManagementService {
       ...privacy,
     };
 
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       const { error } = await client
         .from('profiles')
@@ -576,7 +576,7 @@ export class ProfileManagementService {
    */
   public async signOutOtherSessions(caller: AuthUser): Promise<{ supported: boolean; message: string }> {
     AuthorizationPolicy.validateIdentity(caller);
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (!client) {
       return {
         supported: false,

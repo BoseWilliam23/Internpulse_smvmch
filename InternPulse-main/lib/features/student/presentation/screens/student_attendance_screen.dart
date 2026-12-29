@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/auth/auth_provider.dart';
@@ -90,7 +90,7 @@ class _StudentAttendanceScreenState
             CircularProgressIndicator(),
             SizedBox(height: 16),
             Text(
-              'Fetching attendance records from Neon...',
+              'Fetching attendance records from Supabase...',
               style:
                   TextStyle(fontSize: 13, color: PulseColors.onSurfaceVariant),
             ),

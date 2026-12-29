@@ -1,6 +1,6 @@
-/**
+﻿/**
  * ============================================================================
- * INTERNPULSE — PHASE 17D: SCALABLE STUDENT ONBOARDING & DATA MIGRATION ENGINE
+ * INTERNPULSE â€” PHASE 17D: SCALABLE STUDENT ONBOARDING & DATA MIGRATION ENGINE
  * Robust CSV/XLSX Parser, Validation Pipeline, Transaction-Safe Provisioning,
  * Secure One-Time Activation Tokens, Pilot Preservation & Batch Rollbacks.
  * ============================================================================
@@ -24,7 +24,7 @@ import {
   UnauthorizedException 
 } from '../auth/rbac/authorizationPolicy';
 import { internshipRepository } from '../repository/internshipRepository';
-import { getNeonClient } from '../../lib/neonClient';
+import { getSupabaseClient } from '../../lib/supabase';
 import { LicensingEngine } from '../commercial/licensingEngine';
 
 export interface ParsedStudentRow {
@@ -681,7 +681,7 @@ export class StudentOnboardingService {
     this.importBatches.unshift(batchRecord);
 
     // Sync Audit Record to Supabase
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client.from('student_import_batches').insert({
@@ -805,7 +805,7 @@ export class StudentOnboardingService {
     await internshipRepository.saveStudent(student, caller);
 
     // Sync to Supabase
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client
@@ -881,7 +881,7 @@ export class StudentOnboardingService {
     batch.status = 'rolled_back';
 
     // Sync to Supabase
-    const client = getNeonClient();
+    const client = getSupabaseClient();
     if (client) {
       try {
         await client

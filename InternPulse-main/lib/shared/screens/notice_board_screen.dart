@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../core/auth/neon_auth_service.dart';
+﻿import 'package:flutter/material.dart';
+import '../../core/auth/supabase_auth_service.dart';
 import '../../core/theme/color_schemes.dart';
 
 class NoticeBoardScreen extends StatefulWidget {
@@ -29,7 +29,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
   Future<void> _loadNotices() async {
     if (mounted) setState(() => _loading = true);
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
 
       final res = await client
@@ -67,7 +67,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
 
   Future<void> _deleteNotice(String id) async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       if (client == null) return;
       await client.from('notices').delete().eq('id', id);
       if (mounted) {
@@ -221,7 +221,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                 }
                                 setModalState(() => saving = true);
                                 try {
-                                  final auth = NeonAuthService();
+                                  final auth = SupabaseAuthService();
                                   final client = auth.client;
                                   final profile = auth.cachedProfile;
                                   if (client != null) {
@@ -280,7 +280,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
     final hr = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final min = dt.minute.toString().padLeft(2, '0');
     final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-    return '${dt.day}/${dt.month}/${dt.year} • $hr:$min $ampm';
+    return '${dt.day}/${dt.month}/${dt.year} â€¢ $hr:$min $ampm';
   }
 
   String _audienceLabel(String raw) {

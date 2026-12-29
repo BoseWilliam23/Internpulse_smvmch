@@ -1,8 +1,8 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
-import '../../core/auth/neon_auth_service.dart';
+import '../../core/auth/supabase_auth_service.dart';
 import '../../core/theme/color_schemes.dart';
 
 class ProfileAvatarStore {
@@ -15,7 +15,7 @@ class ProfileAvatarStore {
 
   static Future<void> refreshFromBackend() async {
     try {
-      final client = NeonAuthService().client;
+      final client = SupabaseAuthService().client;
       final user = client?.auth.currentUser;
       if (client == null || user == null) {
         avatarUrl.value = null;
@@ -66,7 +66,7 @@ class _ProfileAvatarActionState extends State<ProfileAvatarAction> {
   }
 
   String _initialLetter() {
-    final auth = NeonAuthService();
+    final auth = SupabaseAuthService();
     final name = auth.cachedProfile?.displayName ??
         auth.client?.auth.currentUser?.email ??
         'U';
