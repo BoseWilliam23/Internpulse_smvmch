@@ -638,17 +638,15 @@ class ProductionSupabaseAuthService implements IAuthService {
 
     const { error } = await client.auth.updateUser({
       password: newPassword,
-      data: { mustChangePassword: false },
+      data: { mustChangePassword: false, must_change_password: false },
     });
 
     if (error) {
       return { success: false, message: error.message };
     }
 
-    try {
-      await client.rpc('complete_initial_password_change');
-    } catch {
-      // Fallback to direct self-profile update if RPC is not deployed yet
+    const { error: rpcErr } = await client.rpc('complete_initial_password_change');
+    if (rpcErr) {
       await client
         .from('profiles')
         .update({ must_change_password: false })

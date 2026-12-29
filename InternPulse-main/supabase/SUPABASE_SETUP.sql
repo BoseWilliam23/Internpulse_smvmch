@@ -697,6 +697,8 @@ $$;
 CREATE OR REPLACE FUNCTION public.complete_initial_password_change()
 RETURNS JSONB
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth
 AS $$
 DECLARE
     v_uid UUID := auth.uid();
@@ -1482,6 +1484,13 @@ CREATE POLICY "export_logs_hod" ON public.report_export_logs FOR ALL TO authenti
 
 DROP POLICY IF EXISTS "health_checks_read" ON public.system_health_checks;
 CREATE POLICY "health_checks_read" ON public.system_health_checks FOR SELECT TO authenticated USING (true);
+
+-- 9. Grant schema, table, sequence & function privileges (RLS enforces row isolation)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.institutions, public.institution_id_aliases, public.departments TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated;
 
 
 -- >>> FILE: 004_department_capacity_col.sql

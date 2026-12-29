@@ -1,4 +1,4 @@
-﻿-- ==============================================================================
+-- ==============================================================================
 -- INTERNPULSE (SMVMCH MEDICAL COLLEGE EDITION) â€” SUPABASE POSTGRES SCHEMA
 -- Sri Manakula Vinayagar Medical College & Hospital (SMVMCH)
 -- Consolidated, Idempotent Schema + Triggers + PL/pgSQL RPCs (Zero Dummy Data)
@@ -696,6 +696,8 @@ $$;
 CREATE OR REPLACE FUNCTION public.complete_initial_password_change()
 RETURNS JSONB
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth
 AS $$
 DECLARE
     v_uid UUID := auth.uid();

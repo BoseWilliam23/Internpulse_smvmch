@@ -1,6 +1,13 @@
 {
     "gradle.autoDetect": "off",
     "java.import.gradle.enabled": false,
+    "jdk.project.import.gradle.enabled": false,
+    "java.gradle.buildServer.enabled": "off",
+    "java.project.import.exclusions": [
+        "**/node_modules/**",
+        "**/.metadata/**",
+        "**/android/**"
+    ],
     "markdown.validate.enabled": false
 }
 
