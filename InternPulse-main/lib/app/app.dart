@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
+import '../core/theme/theme_provider.dart';
 import '../shared/widgets/logo_splash_overlay.dart';
 import '../shared/widgets/offline_gate.dart';
 import 'router.dart';
@@ -17,10 +18,13 @@ class _InternPulseAppState extends ConsumerState<InternPulseApp> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp.router(
       title: 'InternPulse - SMVMCH',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
       routerConfig: appRouter,
       builder: (context, child) {
         return OfflineGate(

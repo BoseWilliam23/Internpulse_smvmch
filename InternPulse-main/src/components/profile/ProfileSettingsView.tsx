@@ -9,9 +9,17 @@ import {
   CheckCircle2,
   AlertTriangle,
   Trash2,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { AuthUser } from '../../core/auth/authUser';
 import { authService } from '../../core/auth/authService';
+import {
+  getThemeMode,
+  setThemeMode,
+  subscribeThemeMode,
+  AppThemeMode,
+} from '../../core/theme/themeService';
 import {
   profileManagementService,
   UserProfileRecord,
@@ -30,6 +38,11 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
     profileManagementService.getOwnProfile(currentUser.id, currentUser)
   );
   const [name, setName] = useState(profile.name);
+  const [themeMode, setLocalThemeMode] = useState<AppThemeMode>(() => getThemeMode());
+
+  useEffect(() => {
+    return subscribeThemeMode(setLocalThemeMode);
+  }, []);
   const [phone, setPhone] = useState(profile.phone);
   const [address, setAddress] = useState(profile.address);
   const [designation, setDesignation] = useState(profile.designation);
@@ -491,7 +504,40 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         </div>
       </form>
 
-      {/* 3. Notifications & Privacy */}
+      {/* 3. Appearance (Light / Dark Mode) */}
+      <div className="bg-white rounded-xl border border-neutral-200 p-5 flex items-center justify-between gap-4">
+        <div className="flex items-center space-x-3">
+          {themeMode === 'dark' ? (
+            <Moon className="w-5 h-5 text-[#3A4482]" />
+          ) : (
+            <Sun className="w-5 h-5 text-[#3A4482]" />
+          )}
+          <div>
+            <h3 className="text-sm font-bold text-neutral-900">Appearance (Light / Dark Mode)</h3>
+            <p className="text-xs text-neutral-500">
+              {themeMode === 'dark' ? 'Dark mode is active across your workspace' : 'Light mode is active across your workspace'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={themeMode === 'dark'}
+          aria-label="Toggle dark mode"
+          onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+            themeMode === 'dark' ? 'bg-[#3A4482]' : 'bg-neutral-300'
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+              themeMode === 'dark' ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* 4. Notifications & Privacy */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="bg-white rounded-xl border border-neutral-200 p-5 space-y-3">
           <h3 className="text-sm font-bold text-neutral-900 flex items-center space-x-2">

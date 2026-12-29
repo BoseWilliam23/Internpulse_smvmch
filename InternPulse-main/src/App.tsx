@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { 
   LogOut, 
   ShieldAlert,
@@ -670,10 +670,10 @@ export default function App() {
             </div>
 
             {/* Right Header: Profile + Sign Out */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               {/* User Identity Chip */}
-              <div className="flex items-center space-x-2.5 bg-neutral-50 px-3 py-1.5 rounded-xl border border-neutral-200 text-xs">
-                <div className="w-8 h-8 rounded-lg bg-[#3A4482] text-white flex items-center justify-center font-bold text-xs shadow-xs overflow-hidden">
+              <div className="flex items-center sm:gap-2.5 bg-neutral-50 p-1 sm:px-3 sm:py-1.5 rounded-xl border border-neutral-200 text-xs h-10">
+                <div className="w-8 h-8 rounded-lg bg-[#3A4482] text-white flex items-center justify-center font-bold text-xs shadow-xs overflow-hidden shrink-0">
                   {ownProfile?.avatarUrl ? (
                     <img
                       src={ownProfile.avatarUrl}
@@ -685,7 +685,7 @@ export default function App() {
                   )}
                 </div>
                 <div className="text-left hidden sm:block">
-                  <div className="font-semibold text-neutral-900 leading-tight text-xs flex items-center space-x-1.5">
+                  <div className="font-semibold text-neutral-900 leading-tight text-xs flex items-center gap-1.5">
                     <span className="truncate max-w-[140px]">{ownProfile?.name || currentUser?.name}</span>
                     <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 bg-neutral-50 text-neutral-800 border border-neutral-200 rounded">
                       {currentUser?.role === 'hod' ? 'HOD' : currentUser?.role === 'mentor' ? 'Mentor' : currentUser?.role === 'student' ? 'Student' : 'Admin'}
@@ -703,9 +703,9 @@ export default function App() {
               <button
                 onClick={handleLogout}
                 title="Sign out of your account"
-                className="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 hover:text-neutral-900 hover:border-neutral-200 text-neutral-600 transition-all flex items-center space-x-1.5 text-xs font-semibold shadow-2xs"
+                className="h-10 w-10 sm:w-auto sm:px-3.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 hover:text-neutral-900 hover:border-neutral-200 text-neutral-600 transition-all flex items-center justify-center gap-1.5 text-xs font-semibold shadow-2xs shrink-0"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>

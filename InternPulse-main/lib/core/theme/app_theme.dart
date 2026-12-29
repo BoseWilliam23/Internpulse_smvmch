@@ -154,4 +154,66 @@ class AppTheme {
       ),
     );
   }
+
+  static ThemeData get darkTheme {
+    const surfaceMidnight = Color(0xFF0A0D14);
+    const headerDark = Color(0xFF10141E);
+    const cardDark = Color(0xFF131722);
+    const borderDark = Color(0xFF232A3B);
+    const royalBlue = Color(0xFF1546B3);
+    const goldAccent = Color(0xFFF5B82E);
+
+    final colorScheme = ColorScheme.dark(
+      primary: royalBlue,
+      onPrimary: Colors.white,
+      secondary: goldAccent,
+      onSecondary: surfaceMidnight,
+      surface: surfaceMidnight,
+      onSurface: const Color(0xFFF9FAFB),
+      surfaceContainerHighest: cardDark,
+      outline: borderDark,
+      outlineVariant: borderDark,
+      error: const Color(0xFFF87171),
+      onError: surfaceMidnight,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: surfaceMidnight,
+      textTheme: GoogleFonts.ibmPlexSansTextTheme(ThemeData.dark().textTheme),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: headerDark,
+        foregroundColor: Color(0xFFF9FAFB),
+        elevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: cardDark,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: borderDark),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF0D111A),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: borderDark),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: borderDark),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: royalBlue, width: 2),
+        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ),
+    );
+  }
 }

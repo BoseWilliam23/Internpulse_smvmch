@@ -1,8 +1,10 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/auth/supabase_auth_service.dart';
+import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/update/app_update_service.dart';
 import '../../../../shared/widgets/profile_avatar_action.dart';
 
@@ -363,6 +365,26 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 labelText: _role != 'student' ? 'Designation' : 'Address'),
           ),
           const SizedBox(height: 12),
+          Consumer(
+            builder: (context, ref, _) {
+              final themeMode = ref.watch(themeModeProvider);
+              final isDark = themeMode == ThemeMode.dark;
+              return SwitchListTile(
+                secondary: Icon(
+                  isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                ),
+                title: const Text('Dark Mode'),
+                subtitle: Text(
+                  isDark
+                      ? 'Dark appearance enabled'
+                      : 'Light appearance enabled',
+                ),
+                value: isDark,
+                onChanged: (v) =>
+                    ref.read(themeModeProvider.notifier).setDarkMode(v),
+              );
+            },
+          ),
           SwitchListTile(
             title: const Text('Attendance Reminders'),
             value: _attendanceReminders,
