@@ -9,7 +9,8 @@ services:
       context: ./InternPulse-main
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-https://ydigmtvjmutskcfnjxhh.supabase.co}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-sb_publishable_TtCu-0WvtO8IwNbMNPMX0Q_v-HmEEiT}
         APP_URL: ${APP_URL:-https://staging.internpulse.smvmch.ac.in}
     image: smvmch/internpulse-web:staging
     container_name: internpulse_web_staging
@@ -20,8 +21,8 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - VITE_APP_ENV=staging
-      - DATABASE_URL=${DATABASE_URL}
-      - AUTH_TOKEN_SECRET=${AUTH_TOKEN_SECRET}
+      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL:-https://ydigmtvjmutskcfnjxhh.supabase.co}
+      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY:-sb_publishable_TtCu-0WvtO8IwNbMNPMX0Q_v-HmEEiT}
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:3000/livez"]
       interval: 30s

@@ -48,12 +48,16 @@ jobs:
 
       - name: Build iOS Simulator Debug Bundle
         run: |
-          API_URL="${{ secrets.API_BASE_URL || 'https://internpulse-main-production.up.railway.app' }}"
+          SB_URL="https://ydigmtvjmutskcfnjxhh.supabase.co"
+          SB_KEY="sb_publishable_TtCu-0WvtO8IwNbMNPMX0Q_v-HmEEiT"
           flutter build ios --simulator --debug \
-            --dart-define="API_BASE_URL=$API_URL"
+            --dart-define="SUPABASE_URL=$SB_URL" \
+            --dart-define="SUPABASE_ANON_KEY=$SB_KEY"
 
       - name: Build iOS Release (Unsigned Verification)
         run: |
-          API_URL="${{ secrets.API_BASE_URL || 'https://internpulse-main-production.up.railway.app' }}"
+          SB_URL="https://ydigmtvjmutskcfnjxhh.supabase.co"
+          SB_KEY="sb_publishable_TtCu-0WvtO8IwNbMNPMX0Q_v-HmEEiT"
           flutter build ios --release --no-codesign \
-            --dart-define="API_BASE_URL=$API_URL"
+            --dart-define="SUPABASE_URL=$SB_URL" \
+            --dart-define="SUPABASE_ANON_KEY=$SB_KEY"

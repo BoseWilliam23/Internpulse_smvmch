@@ -1,5 +1,6 @@
 {
     "gradle.autoDetect": "off",
+    "java.import.gradle.enabled": false,
     "markdown.validate.enabled": false
 }
 

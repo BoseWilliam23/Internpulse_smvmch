@@ -64,23 +64,7 @@ jobs:
         run: |
           set -o pipefail
           TEST_EXIT=0
-          npx vitest run \
-            src/core/auth/__tests__/smvmchPermanentGeofence.test.ts \
-            src/core/auth/__tests__/phase27SmvmchGeofenceHardening.test.ts \
-            src/core/auth/__tests__/phase30AttendanceIntegration.test.ts \
-            src/core/auth/__tests__/phase31NotificationAndScheduler.test.ts \
-            src/core/auth/__tests__/phase31NotificationAndSchedulerReliability.test.ts \
-            src/core/auth/__tests__/phase41AuthAndRoleRouting.test.ts \
-            src/core/auth/__tests__/phase42StudentGeofenceAttendance.test.ts \
-            src/core/auth/__tests__/phase43SmvecInstitutionIdentity.test.ts \
-            src/core/auth/__tests__/phase44ProfileAccountManagement.test.ts \
-            src/core/auth/__tests__/productionAuth.test.ts \
-            src/core/auth/__tests__/productionNotificationSystem.test.ts \
-            src/core/auth/__tests__/rlsSecurityPolicies.test.ts \
-            src/core/auth/__tests__/rbacAuthorization.test.ts \
-            src/core/auth/__tests__/rolePermissions.test.ts \
-            src/core/auth/__tests__/securityPrivacyRemediation.test.ts \
-            src/core/infrastructure/__tests__/backupRestoreDrill.test.ts 2>&1 | tee vitest_output.txt || TEST_EXIT=$?
+          npm run test:ci 2>&1 | tee vitest_output.txt || TEST_EXIT=$?
           if [ "$TEST_EXIT" -ne 0 ]; then
             tail -n 30 vitest_output.txt | while IFS= read -r line; do
               echo "::error::$line"
@@ -108,7 +92,7 @@ jobs:
             echo "::error::Expected at least 28 Supabase migrations, found $MIGRATION_COUNT"
             exit 1
           fi
-          for file in supabase/migrations/*.sql; do
+          for file in supabase/migrations/*.sql InternPulse-main/supabase/migrations/*.sql; do
             if [ ! -s "$file" ]; then
               echo "::error::Empty migration file: $file"
               exit 1
@@ -439,7 +423,11 @@ jobs:
           set -o pipefail
           echo "Validating iOS build on macOS runner..."
           BUILD_EXIT=0
-          flutter build ios --no-codesign --debug 2>&1 | tee ios_debug_build.log || BUILD_EXIT=$?
+          SB_URL="https://ydigmtvjmutskcfnjxhh.supabase.co"
+          SB_KEY="sb_publishable_TtCu-0WvtO8IwNbMNPMX0Q_v-HmEEiT"
+          flutter build ios --no-codesign --debug \
+            --dart-define="SUPABASE_URL=$SB_URL" \
+            --dart-define="SUPABASE_ANON_KEY=$SB_KEY" 2>&1 | tee ios_debug_build.log || BUILD_EXIT=$?
           if [ "$BUILD_EXIT" -ne 0 ]; then
             tail -n 40 ios_debug_build.log | while IFS= read -r line; do
               echo "::error::$line"

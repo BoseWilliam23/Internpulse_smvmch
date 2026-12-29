@@ -1,5 +1,5 @@
 # ==============================================================================
-# InternPulse Production Dockerfile (Multi-Stage Build — Neon Postgres Edition)
+# InternPulse Production Dockerfile (Multi-Stage Build — Supabase Edition)
 # Sri Manakula Vinayagar Medical College & Hospital (SMVMCH)
 # ==============================================================================
 
@@ -9,9 +9,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --prefer-offline --no-audit
 
-ARG VITE_API_BASE_URL=""
+ARG VITE_SUPABASE_URL="https://ydigmtvjmutskcfnjxhh.supabase.co"
+ARG VITE_SUPABASE_ANON_KEY="sb_publishable_TtCu-0WvtO8IwNbMNPMX0Q_v-HmEEiT"
 ARG APP_URL="http://localhost:3000"
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
+ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 ENV APP_URL=$APP_URL
 ENV NODE_ENV=production
 
