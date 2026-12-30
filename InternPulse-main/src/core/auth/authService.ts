@@ -711,28 +711,83 @@ class ProductionSupabaseAuthService implements IAuthService {
     }
 
     try {
-      const authClient = createEphemeralSupabaseClient() || client;
-      const { data, error } = await authClient.auth.signUp({
-        email: cleanEmail,
-        password: password,
-        options: {
-          data: {
-            role: targetRole,
-            fullName: provisionedUser.name,
-            departmentCode: deptCode,
-            studentId: metadata.studentId,
-            mentorId: metadata.mentorId,
-            institutionId: provisionedUser.institutionId,
-            institutionCode: provisionedUser.institutionCode,
-            mustChangePassword: requirePasswordChange,
-            ...metadata,
-          },
-        },
-      });
+      let provisionedUserId: string | null = null;
+      let handledByRpc = false;
 
-      if (error || !data.user) {
-        return { success: false, message: error?.message || 'Provisioning failed' };
+      if (typeof (client as any).rpc === 'function' && (targetRole === 'mentor' || targetRole === 'student')) {
+        const { data: rpcData, error: rpcErr } = await client.rpc('hod_provision_user', {
+          p_email: cleanEmail,
+          p_password: password,
+          p_role: targetRole,
+          p_full_name: provisionedUser.name,
+          p_department_code: deptCode,
+          p_phone: metadata.phone || null,
+          p_mentor_id: metadata.mentorId || null,
+          p_student_id: metadata.studentId || null,
+          p_designation: targetRole === 'mentor' ? 'Faculty Mentor' : null,
+          p_must_change_password: requirePasswordChange,
+          p_allow_existing: false,
+        });
+
+        if (!rpcErr && rpcData?.user_id) {
+          provisionedUserId = String(rpcData.user_id);
+          handledByRpc = true;
+        } else if (rpcErr) {
+          const msg = String(rpcErr.message || '');
+          const rpcMissing =
+            rpcErr.code === 'PGRST202' ||
+            rpcErr.code === '42883' ||
+            /could not find the function|does not exist/i.test(msg);
+          if (!rpcMissing) {
+            return { success: false, message: msg || 'Provisioning failed.' };
+          }
+        }
       }
+
+      if (!handledByRpc) {
+        const authClient = createEphemeralSupabaseClient() || client;
+        const { data, error } = await authClient.auth.signUp({
+          email: cleanEmail,
+          password: password,
+          options: {
+            data: {
+              role: targetRole,
+              full_name: provisionedUser.name,
+              fullName: provisionedUser.name,
+              department_code: deptCode,
+              departmentCode: deptCode,
+              student_id: metadata.studentId,
+              studentId: metadata.studentId,
+              mentor_id: metadata.mentorId,
+              mentorId: metadata.mentorId,
+              phone: metadata.phone || null,
+              institution_id: provisionedUser.institutionId,
+              institutionId: provisionedUser.institutionId,
+              institutionCode: provisionedUser.institutionCode,
+              must_change_password: requirePasswordChange,
+              mustChangePassword: requirePasswordChange,
+              ...metadata,
+            },
+          },
+        });
+
+        if (error || !data.user) {
+          return { success: false, message: error?.message || 'Provisioning failed' };
+        }
+
+        // Supabase returns an empty identities array (with an obfuscated fake user.id)
+        // when an email already exists in auth.users.
+        if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          return {
+            success: false,
+            message: `An account for ${cleanEmail} already exists in Supabase Auth. Please use a different email or remove the old user from Supabase Authentication → Users.`,
+          };
+        }
+
+        provisionedUserId = data.user.id;
+      }
+
+      const finalUserId = provisionedUserId!;
 
       // Resolve authoritative department_id & institution_id from Supabase so RLS policies match immediately
       let resolvedDeptId: string | null = null;
@@ -765,31 +820,33 @@ class ProductionSupabaseAuthService implements IAuthService {
         // Non-fatal fallback
       }
 
-      // Insert/upsert into `profiles` using the authenticated HOD client
-      const profilePayload: Record<string, any> = {
-        id: data.user.id,
-        role: targetRole,
-        full_name: provisionedUser.name,
-        email: cleanEmail,
-        phone: metadata.phone || null,
-        department_code: deptCode,
-        department_id: resolvedDeptId,
-        student_id: metadata.studentId || null,
-        mentor_id: metadata.mentorId || null,
-        institution_id: resolvedInstId,
-        must_change_password: requirePasswordChange,
-        is_active: true,
-      };
-      const { error: profileUpsertErr } = await client
-        .from('profiles')
-        .upsert(profilePayload, { onConflict: 'id' });
-
-      if (profileUpsertErr) {
-        console.warn('Error saving profile during provisioning:', profileUpsertErr);
-        return {
-          success: false,
-          message: `Auth account created, but profile persistence failed: ${profileUpsertErr.message}`,
+      if (!handledByRpc) {
+        // Insert/upsert into `profiles` using the authenticated HOD client
+        const profilePayload: Record<string, any> = {
+          id: finalUserId,
+          role: targetRole,
+          full_name: provisionedUser.name,
+          email: cleanEmail,
+          phone: metadata.phone || null,
+          department_code: deptCode,
+          department_id: resolvedDeptId,
+          student_id: metadata.studentId || null,
+          mentor_id: metadata.mentorId || null,
+          institution_id: resolvedInstId,
+          must_change_password: requirePasswordChange,
+          is_active: true,
         };
+        const { error: profileUpsertErr } = await client
+          .from('profiles')
+          .upsert(profilePayload, { onConflict: 'id' });
+
+        if (profileUpsertErr) {
+          console.warn('Error saving profile during provisioning:', profileUpsertErr);
+          return {
+            success: false,
+            message: `Auth account created, but profile persistence failed: ${profileUpsertErr.message}`,
+          };
+        }
       }
 
       const resolvedInstitution = resolvedInstId || canonicalizeInstitutionId(undefined);
@@ -801,7 +858,7 @@ class ProductionSupabaseAuthService implements IAuthService {
           .from('students')
           .upsert(
             {
-              profile_id: data.user.id,
+              profile_id: finalUserId,
               institution_id: resolvedInstitution,
               department_id: resolvedDeptId,
               department_code: deptCode,
@@ -823,17 +880,17 @@ class ProductionSupabaseAuthService implements IAuthService {
         if (stErr) console.warn('Relational students sync note:', stErr.message);
       }
 
-      // Also sync mentor into relational `public.mentors` table
-      if (targetRole === 'mentor') {
+      // Also sync mentor into relational `public.mentors` table when not handled by RPC
+      if (!handledByRpc && targetRole === 'mentor') {
         const { error: mtErr } = await client
           .from('mentors')
           .upsert(
             {
-              profile_id: data.user.id,
+              profile_id: finalUserId,
               institution_id: resolvedInstitution,
               department_id: resolvedDeptId,
               department_code: deptCode,
-              mentor_id: metadata.mentorId || data.user.id,
+              mentor_id: metadata.mentorId || finalUserId,
               name: provisionedUser.name,
               email: cleanEmail,
               phone: metadata.phone || null,
@@ -848,7 +905,7 @@ class ProductionSupabaseAuthService implements IAuthService {
 
       return {
         success: true,
-        user: { ...provisionedUser, id: data.user.id },
+        user: { ...provisionedUser, id: finalUserId },
         message: `Account for ${cleanEmail} created in Supabase Auth! Temporary password change will be required on first login.`,
       };
     } catch (err: any) {

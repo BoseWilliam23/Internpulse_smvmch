@@ -908,9 +908,30 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     if (!departmentCode) return [];
     const norm = (v: string) => v.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
     const dept = norm(departmentCode);
+    const AHS_DEPTS = new Set([
+      'ALLIED',
+      'CCT',
+      'CLT',
+      'CPT',
+      'EMT',
+      'MLT',
+      'OTAT',
+      'RIT',
+      'NCT',
+      'HBBT',
+      'RDT',
+      'RMCE',
+    ]);
     const isInstitutionWide = dept === 'ADMIN' || dept === 'ALL';
+    const isAlliedUmbrella = dept === 'ALLIED';
     let list = isInstitutionWide
       ? [...this.students]
+      : isAlliedUmbrella
+      ? this.students.filter(
+          (s) =>
+            AHS_DEPTS.has(norm(s.departmentCode || '')) ||
+            AHS_DEPTS.has(norm(s.dept || ''))
+        )
       : this.students.filter(s => 
           norm(s.departmentCode || '') === dept || 
           norm(s.dept || '') === dept

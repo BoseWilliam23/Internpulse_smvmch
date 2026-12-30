@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * INTERNPULSE â€” PHASE 17D: SCALABLE STUDENT ONBOARDING & DATA MIGRATION ENGINE
  * Robust CSV/XLSX Parser, Validation Pipeline, Transaction-Safe Provisioning,
@@ -24,8 +24,53 @@ import {
   UnauthorizedException 
 } from '../auth/rbac/authorizationPolicy';
 import { internshipRepository } from '../repository/internshipRepository';
-import { getSupabaseClient } from '../../lib/supabase';
+import { getSupabaseClient, createEphemeralSupabaseClient } from '../../lib/supabase';
 import { LicensingEngine } from '../commercial/licensingEngine';
+import {
+  AhsWorkbookParseResult,
+  AhsParsedStudentRow,
+  parseAhsScheduleWorkbook,
+} from './ahsScheduleParser';
+
+export interface AhsProvisioningOptions {
+  hodApproved: boolean;
+  createAuthAccounts: boolean;
+  temporaryPassword?: string;
+  tempPasswordExpiryDays?: number;
+  institutionDomain?: string;
+  dryRun?: boolean;
+  onProgress?: (progress: { completed: number; total: number; currentName: string }) => void;
+}
+
+export interface AhsProvisionedItem {
+  sourceRowNumber: number;
+  username: string;
+  loginEmail: string;
+  registerNumber: string;
+  enrollmentNumber: string;
+  name: string;
+  courseName: string;
+  departmentCode: string;
+  postingArea: string;
+  postingTiming: string;
+  accountStatus: 'CREATED' | 'EXISTING_UPDATED' | 'DUPLICATE_SKIPPED' | 'INVALID_SKIPPED' | 'FAILED';
+  notes: string;
+}
+
+export interface AhsProvisioningReport {
+  batchId: string;
+  executedAt: string;
+  totalSpreadsheetRows: number;
+  totalStudentRows: number;
+  uniqueStudents: number;
+  accountsCreated: number;
+  existingAccountsUpdated: number;
+  duplicatesDetected: number;
+  invalidOrFailedCount: number;
+  departments: AhsWorkbookParseResult['departments'];
+  exceptionReport: AhsWorkbookParseResult['exceptionReport'];
+  items: AhsProvisionedItem[];
+}
 
 export interface ParsedStudentRow {
   registerNumber: string;
@@ -980,6 +1025,381 @@ export class StudentOnboardingService {
   public resetToDefaults(): void {
     this.tokenStore = [];
     this.importBatches = [];
+  }
+
+  // ==========================================================================
+  // 8. AHS MULTI-SECTION EXCEL SCHEDULE IMPORT & BULK ACCOUNT PROVISIONING
+  // ==========================================================================
+
+  public previewAhsWorkbook(
+    data: Buffer | Uint8Array | ArrayBuffer,
+    institutionDomain = 'smvmch.ac.in'
+  ): AhsWorkbookParseResult {
+    return parseAhsScheduleWorkbook(data, institutionDomain);
+  }
+
+  public async provisionAhsScheduleBatch(
+    parsed: AhsWorkbookParseResult,
+    options: AhsProvisioningOptions,
+    caller: AuthUser
+  ): Promise<AhsProvisioningReport> {
+    AuthorizationPolicy.validateIdentity(caller);
+    if (!['hod', 'admin', 'super_admin', 'platform_super_admin'].includes(caller.role)) {
+      throw new ForbiddenException('Access denied. Only HOD or Administrator can provision student accounts.');
+    }
+
+    if (!options.hodApproved) {
+      throw new Error('HOD approval is required before provisioning student accounts.');
+    }
+
+    const tempPassword = (options.temporaryPassword || '').trim();
+    if (options.createAuthAccounts && tempPassword.length < 8) {
+      throw new Error('Temporary initial password must be at least 8 characters when creating login accounts.');
+    }
+
+    const batchId = `AHS-BATCH-${Date.now()}`;
+    const expiryDays = Math.max(1, options.tempPasswordExpiryDays ?? 7);
+    const expiresAtIso = new Date(Date.now() + expiryDays * 86400 * 1000).toISOString();
+    const institutionId = canonicalizeInstitutionId(caller.institutionId);
+    const client = getSupabaseClient();
+    const ephemeral = options.createAuthAccounts ? createEphemeralSupabaseClient() : null;
+
+    // 1. Ensure all AHS departments exist in ONE batch upsert
+    if (!options.dryRun && client && parsed.departments.length > 0) {
+      try {
+        await client.from('departments').upsert(
+          parsed.departments.map((dept) => ({
+            institution_id: institutionId,
+            code: dept.departmentCode,
+            name: dept.courseName,
+            status: 'active',
+          })),
+          { onConflict: 'institution_id,code' }
+        );
+      } catch (err) {
+        console.warn('[AHS Import] Department ensure note:', err);
+      }
+    }
+
+    const items: AhsProvisionedItem[] = [];
+    let accountsCreated = 0;
+    let existingAccountsUpdated = 0;
+    let duplicatesDetected = 0;
+    let invalidOrFailedCount = 0;
+
+    // 2. Fetch existing profiles in ONE query instead of 85 sequential queries
+    const existingByReg = new Map<string, string>();
+    const existingByEmail = new Map<string, string>();
+    if (!options.dryRun && client) {
+      const { data: existingRows } = await client
+        .from('profiles')
+        .select('id, email, student_id')
+        .eq('institution_id', institutionId);
+      for (const p of existingRows ?? []) {
+        if (p.student_id) existingByReg.set(String(p.student_id).trim().toUpperCase(), p.id);
+        if (p.email) existingByEmail.set(String(p.email).trim().toLowerCase(), p.id);
+      }
+    }
+
+    const studentsToUpsert: Array<Record<string, any>> = [];
+    const postingsToUpsert: Array<Record<string, any>> = [];
+    const actionableRows: AhsParsedStudentRow[] = [];
+
+    for (const row of parsed.rows) {
+      const anomalyNotes = row.anomalies.map((a) => a.message).join(' | ');
+      if (!row.registerNumber || !row.name) {
+        invalidOrFailedCount++;
+        items.push({
+          ...this.toProvisionedBase(row),
+          accountStatus: 'INVALID_SKIPPED',
+          notes: anomalyNotes || 'Missing Register Number or Student Name.',
+        });
+        continue;
+      }
+      if (row.isDuplicateInWorkbook) {
+        duplicatesDetected++;
+        items.push({
+          ...this.toProvisionedBase(row),
+          accountStatus: 'DUPLICATE_SKIPPED',
+          notes: anomalyNotes || `Duplicate of row ${row.duplicateOfRow}; skipped duplicate account creation.`,
+        });
+        continue;
+      }
+      actionableRows.push(row);
+    }
+
+    // 3. Process actionable rows in parallel batches of 5 for fast provisioning
+    const BATCH_SIZE = 5;
+    let processedCount = 0;
+    for (let i = 0; i < actionableRows.length; i += BATCH_SIZE) {
+      const chunk = actionableRows.slice(i, i + BATCH_SIZE);
+      await Promise.all(
+        chunk.map(async (row) => {
+          const anomalyNotes = row.anomalies.map((a) => a.message).join(' | ');
+          if (options.dryRun) {
+            const existsLocally = Boolean(internshipRepository.getStudentById(row.registerNumber));
+            if (existsLocally) existingAccountsUpdated++;
+            else accountsCreated++;
+            items.push({
+              ...this.toProvisionedBase(row),
+              accountStatus: existsLocally ? 'EXISTING_UPDATED' : 'CREATED',
+              notes: anomalyNotes ? `[DRY RUN] ${anomalyNotes}` : '[DRY RUN] Ready for provisioning.',
+            });
+            return;
+          }
+
+          try {
+            let profileId: string | null =
+              existingByReg.get(row.registerNumber.toUpperCase()) ??
+              existingByEmail.get(row.loginEmail.toLowerCase()) ??
+              null;
+            const isExisting = Boolean(profileId);
+            let authErrorMessage: string | null = null;
+
+            if (client && !isExisting && options.createAuthAccounts) {
+              let rpcHandled = false;
+              if (typeof (client as any).rpc === 'function') {
+                const { data: rpcData, error: rpcErr } = await client.rpc('hod_provision_user', {
+                  p_email: row.loginEmail,
+                  p_password: tempPassword,
+                  p_role: 'student',
+                  p_full_name: row.name,
+                  p_department_code: row.departmentCode,
+                  p_student_id: row.registerNumber,
+                  p_must_change_password: true,
+                  p_allow_existing: true,
+                });
+                if (!rpcErr && rpcData?.user_id) {
+                  profileId = String(rpcData.user_id);
+                  rpcHandled = true;
+                } else if (rpcErr) {
+                  const msg = String(rpcErr.message || '');
+                  const rpcMissing =
+                    rpcErr.code === 'PGRST202' ||
+                    rpcErr.code === '42883' ||
+                    /could not find the function|does not exist/i.test(msg);
+                  if (!rpcMissing) {
+                    authErrorMessage = msg;
+                    rpcHandled = true;
+                  }
+                }
+              }
+
+              if (!rpcHandled && ephemeral) {
+                const { data: signUpData, error: signUpErr } = await ephemeral.auth.signUp({
+                  email: row.loginEmail,
+                  password: tempPassword,
+                  options: {
+                    data: {
+                      full_name: row.name,
+                      fullName: row.name,
+                      role: 'student',
+                      department_code: row.departmentCode,
+                      departmentCode: row.departmentCode,
+                      student_id: row.registerNumber,
+                      institution_id: institutionId,
+                      must_change_password: true,
+                      mustChangePassword: true,
+                    },
+                  },
+                });
+                if (signUpErr) {
+                  authErrorMessage = signUpErr.message;
+                } else {
+                  profileId = signUpData.user?.id ?? null;
+                }
+              }
+            }
+
+            studentsToUpsert.push({
+              ...(profileId ? { profile_id: profileId } : {}),
+              student_id: row.registerNumber,
+              register_number: row.registerNumber,
+              enrollment_number: row.enrollmentNumber || null,
+              name: row.name,
+              email: row.loginEmail,
+              institution_id: institutionId,
+              department_code: row.departmentCode,
+              course_name: row.courseName,
+              posting_area: row.postingArea || null,
+              posting_timing: row.postingTiming || null,
+              temp_password_expires_at: options.createAuthAccounts ? expiresAtIso : null,
+              academic_year: 'Internship',
+              company: 'SMVMCH',
+              status: 'active',
+              account_status: 'active',
+            });
+
+            postingsToUpsert.push({
+              institution_id: institutionId,
+              department_code: row.departmentCode,
+              course_name: row.courseName,
+              student_profile_id: profileId,
+              serial_number: row.serialNumber || null,
+              register_number: row.registerNumber,
+              enrollment_number: row.enrollmentNumber || null,
+              student_name: row.name,
+              posting_area: row.postingArea || null,
+              posting_timing: row.postingTiming || null,
+              is_shared_department_posting: row.isSharedDepartmentPosting,
+              import_batch_id: batchId,
+              source_row_number: row.sourceRowNumber,
+              anomalies: row.anomalies,
+            });
+
+            if (authErrorMessage) {
+              invalidOrFailedCount++;
+              items.push({
+                ...this.toProvisionedBase(row),
+                accountStatus: 'FAILED',
+                notes: `Student & posting saved; login creation note: ${authErrorMessage}`,
+              });
+            } else {
+              if (isExisting) existingAccountsUpdated++;
+              else accountsCreated++;
+
+              items.push({
+                ...this.toProvisionedBase(row),
+                accountStatus: isExisting ? 'EXISTING_UPDATED' : 'CREATED',
+                notes: anomalyNotes || 'Provisioned cleanly (mandatory password change on first login).',
+              });
+            }
+          } catch (err: any) {
+            invalidOrFailedCount++;
+            items.push({
+              ...this.toProvisionedBase(row),
+              accountStatus: 'FAILED',
+              notes: err?.message || 'Provisioning failed.',
+            });
+          } finally {
+            processedCount++;
+            options.onProgress?.({
+              completed: processedCount,
+              total: actionableRows.length,
+              currentName: row.name,
+            });
+          }
+        })
+      );
+    }
+
+    // 4. Bulk upsert students and student_postings in 2 batch requests
+    if (!options.dryRun && client) {
+      if (studentsToUpsert.length > 0) {
+        const { error: stuErr } = await client
+          .from('students')
+          .upsert(studentsToUpsert, { onConflict: 'student_id' });
+        if (stuErr) {
+          throw new Error(`Failed saving students batch: ${stuErr.message}`);
+        }
+      }
+      if (postingsToUpsert.length > 0) {
+        const { error: postErr } = await client
+          .from('student_postings')
+          .upsert(postingsToUpsert, { onConflict: 'institution_id,register_number,source_row_number' });
+        if (postErr) {
+          throw new Error(`Failed saving posting schedules: ${postErr.message}`);
+        }
+      }
+    }
+
+    if (!options.dryRun && client) {
+      try {
+        await client.from('audit_logs').insert({
+          institution_id: institutionId,
+          actor_id: caller.id,
+          actor_role: caller.role,
+          action: 'AHS_BULK_STUDENT_IMPORT',
+          entity_type: 'StudentPostingBatch',
+          entity_id: batchId,
+          details: {
+            totalStudentRows: parsed.totalStudentRows,
+            uniqueStudents: parsed.uniqueStudentCount,
+            accountsCreated,
+            existingAccountsUpdated,
+            duplicatesDetected,
+            invalidOrFailedCount,
+          },
+          status: invalidOrFailedCount > 0 ? 'PARTIAL' : 'SUCCESS',
+        });
+      } catch {
+        // non-blocking audit log fallback
+      }
+    }
+
+    return {
+      batchId,
+      executedAt: new Date().toISOString(),
+      totalSpreadsheetRows: parsed.totalSpreadsheetRows,
+      totalStudentRows: parsed.totalStudentRows,
+      uniqueStudents: parsed.uniqueStudentCount,
+      accountsCreated,
+      existingAccountsUpdated,
+      duplicatesDetected,
+      invalidOrFailedCount,
+      departments: parsed.departments,
+      exceptionReport: parsed.exceptionReport,
+      items,
+    };
+  }
+
+  private toProvisionedBase(row: AhsParsedStudentRow) {
+    return {
+      sourceRowNumber: row.sourceRowNumber,
+      username: row.username,
+      loginEmail: row.loginEmail,
+      registerNumber: row.registerNumber,
+      enrollmentNumber: row.enrollmentNumber,
+      name: row.name,
+      courseName: row.courseName,
+      departmentCode: row.departmentCode,
+      postingArea: row.postingArea,
+      postingTiming: row.postingTiming,
+    };
+  }
+
+  /**
+   * Generates a downloadable CSV report for the HOD.
+   * Security rule: NEVER includes any temporary or plaintext password.
+   */
+  public generateProvisioningReportCsv(report: AhsProvisioningReport): string {
+    const esc = (val: string) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'Source Row',
+      'Username',
+      'Login Identifier (Email)',
+      'Register No.',
+      'Enrollment No.',
+      'Student Name',
+      'Course / Department',
+      'Dept Code',
+      'Posting Area',
+      'Posting Timing',
+      'Provisioning Status',
+      'Notes / Exceptions',
+    ];
+    const lines = [headers.map(esc).join(',')];
+    for (const item of report.items) {
+      lines.push(
+        [
+          String(item.sourceRowNumber),
+          item.username,
+          item.loginEmail,
+          item.registerNumber,
+          item.enrollmentNumber,
+          item.name,
+          item.courseName,
+          item.departmentCode,
+          item.postingArea,
+          item.postingTiming,
+          item.accountStatus,
+          item.notes,
+        ]
+          .map(esc)
+          .join(',')
+      );
+    }
+    return lines.join('\n');
   }
 }
 

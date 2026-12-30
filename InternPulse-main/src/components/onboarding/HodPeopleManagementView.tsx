@@ -17,6 +17,7 @@ import {
   Trash2,
   X,
   MapPin,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { AuthUser } from '../../core/auth/authUser';
 import { authService } from '../../core/auth/authService';
@@ -32,12 +33,14 @@ interface HodPeopleManagementViewProps {
   currentUser: AuthUser;
   departmentMentors: MentorRecord[];
   departmentStudents: StudentRecord[];
+  onOpenBulkImport?: () => void;
 }
 
 export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = ({
   currentUser,
   departmentMentors,
   departmentStudents,
+  onOpenBulkImport,
 }) => {
   const [departments, setDepartments] = useState<DepartmentRecord[]>(() =>
     internshipRepository.getAllDepartments(currentUser).filter((d) => d.status === 'active')
@@ -464,6 +467,17 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
             <span className="truncate">Students ({departmentStudents.length})</span>
           </button>
         </div>
+
+        {onOpenBulkImport && (
+          <button
+            type="button"
+            onClick={onOpenBulkImport}
+            className="px-3.5 py-2 rounded-xl bg-[#24389C] hover:bg-[#1C2C7B] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs shrink-0"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Bulk Import Excel / CSV</span>
+          </button>
+        )}
       </div>
 
       {/* Feedback Banner */}

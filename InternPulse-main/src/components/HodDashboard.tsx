@@ -369,6 +369,7 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
           currentUser={currentUser}
           departmentMentors={departmentMentors}
           departmentStudents={departmentStudents}
+          onOpenBulkImport={() => setIsImportModalOpen(true)}
         />
       )}
 
@@ -606,7 +607,7 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
                   className="px-4 py-2 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-medium inline-flex items-center space-x-1.5"
                 >
                   <Upload className="w-3.5 h-3.5 text-neutral-400" />
-                  <span>Bulk Import CSV</span>
+                  <span>Bulk Import Excel / CSV</span>
                 </button>
               </div>
             </div>
@@ -809,6 +810,7 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
           isOpen={isImportModalOpen}
           onClose={() => setIsImportModalOpen(false)}
           currentUser={currentUser}
+          onImportComplete={() => internshipRepository.syncWithSupabase()}
         />
       )}
 

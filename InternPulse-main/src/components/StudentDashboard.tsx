@@ -22,6 +22,7 @@ import { StudentRecord } from '../data/initialData';
 import { AuthUser } from '../core/auth/authUser';
 import { internshipRepository } from '../core/repository/internshipRepository';
 import { locationRepository } from '../core/repository/locationRepository';
+import { getSupabaseClient } from '../lib/supabase';
 import { studentPermissionStatusService, PermissionState } from '../core/privacy/studentPermissionStatus';
 import { InstitutionalReportExportModal } from './analytics/InstitutionalReportExportModal';
 import { FiveCheckVerificationCard } from './attendance/FiveCheckVerificationCard';
@@ -59,6 +60,38 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [showSuccess, setShowSuccess] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [missingPermissions, setMissingPermissions] = useState<string[]>([]);
+  const [studentPosting, setStudentPosting] = useState<{
+    enrollmentNumber?: string | null;
+    courseName?: string | null;
+    postingArea?: string | null;
+    postingTiming?: string | null;
+  } | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadPosting = async () => {
+      const client = getSupabaseClient();
+      if (!client) return;
+      const { data } = await client
+        .from('student_postings')
+        .select('enrollment_number, course_name, posting_area, posting_timing')
+        .eq('student_profile_id', currentUser.id)
+        .limit(1)
+        .maybeSingle();
+      if (mounted && data) {
+        setStudentPosting({
+          enrollmentNumber: data.enrollment_number,
+          courseName: data.course_name,
+          postingArea: data.posting_area,
+          postingTiming: data.posting_timing,
+        });
+      }
+    };
+    loadPosting();
+    return () => {
+      mounted = false;
+    };
+  }, [currentUser.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -288,7 +321,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-neutral-500 mt-1 flex items-center space-x-2 flex-wrap">
-                  <span>Department of {studentData.dept}</span>
+                  <span>{studentPosting?.courseName || `Department of ${studentData.dept}`}</span>
+                  {studentPosting?.enrollmentNumber && (
+                    <>
+                      <span>•</span>
+                      <span>Enrollment No: <strong className="font-mono text-neutral-700">{studentPosting.enrollmentNumber}</strong></span>
+                    </>
+                  )}
                   <span>•</span>
                   <span>{studentData.year}</span>
                   <span>•</span>
@@ -371,10 +410,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <div className="p-4 rounded-xl bg-neutral-50/70 border border-neutral-200/80 space-y-1.5">
                 <div className="flex items-center text-neutral-500 space-x-1.5 font-medium">
                   <MapPin className="w-4 h-4 text-neutral-900" />
-                  <span>Workplace Facility</span>
+                  <span>Assigned Posting Area</span>
                 </div>
-                <div className="font-semibold text-neutral-900 truncate">
-                  {location?.locationName || activeAssignment?.locationName || 'Institutional Host Facility'}
+                <div className="font-semibold text-neutral-900 break-words">
+                  {studentPosting?.postingArea || location?.locationName || activeAssignment?.locationName || 'SMVMCH Institutional Facility'}
                 </div>
                 <p className="text-neutral-500 text-[11px] line-clamp-2">
                   {location?.address || activeAssignment?.locationAddress || 'Campus Designated Hub'}
@@ -387,10 +426,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <div className="p-4 rounded-xl bg-neutral-50/70 border border-neutral-200/80 space-y-1.5">
                 <div className="flex items-center text-neutral-500 space-x-1.5 font-medium">
                   <Clock className="w-4 h-4 text-neutral-900" />
-                  <span>Work Schedule</span>
+                  <span>Assigned Posting Timing</span>
                 </div>
-                <div className="font-semibold text-neutral-900">
-                  {activeAssignment?.monitoringSchedule.startTime || location?.monitoringStartTime || '09:00:00'} – {activeAssignment?.monitoringSchedule.endTime || location?.monitoringEndTime || '17:00:00'}
+                <div className="font-semibold text-neutral-900 break-words">
+                  {studentPosting?.postingTiming || `${activeAssignment?.monitoringSchedule.startTime || location?.monitoringStartTime || '09:00:00'} – ${activeAssignment?.monitoringSchedule.endTime || location?.monitoringEndTime || '17:00:00'}`}
                 </div>
                 <p className="text-neutral-500 text-[11px]">
                   Required Daily: <strong>{activeAssignment?.monitoringSchedule.requiredDailyHours || 8.0} hours</strong>

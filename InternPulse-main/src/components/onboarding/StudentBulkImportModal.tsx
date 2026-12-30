@@ -16,8 +16,11 @@ import {
   Building2
 } from 'lucide-react';
 import { 
-  studentOnboardingService 
+  studentOnboardingService,
+  AhsProvisioningReport,
 } from '../../core/onboarding/studentOnboardingService';
+import { AhsWorkbookParseResult } from '../../core/onboarding/ahsScheduleParser';
+import { Download, Eye, EyeOff } from 'lucide-react';
 import { 
   ImportPreviewResult, 
   ImportExecutionResult, 
@@ -62,7 +65,13 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
 
   const [previewResult, setPreviewResult] = useState<ImportPreviewResult | null>(null);
   const [executionResult, setExecutionResult] = useState<ImportExecutionResult | null>(null);
+  const [ahsPreview, setAhsPreview] = useState<AhsWorkbookParseResult | null>(null);
+  const [ahsReport, setAhsReport] = useState<AhsProvisioningReport | null>(null);
+  const [ahsTempPassword, setAhsTempPassword] = useState<string>('');
+  const [showAhsPassword, setShowAhsPassword] = useState<boolean>(false);
+  const [ahsCreateLogins, setAhsCreateLogins] = useState<boolean>(true);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [importProgress, setImportProgress] = useState<{ completed: number; total: number; currentName: string } | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -76,6 +85,8 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
     setErrorMessage(null);
     setPreviewResult(null);
     setExecutionResult(null);
+    setAhsPreview(null);
+    setAhsReport(null);
 
     const file = e.target.files?.[0];
     if (!file) return;
@@ -113,6 +124,14 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
   ) => {
     try {
       setIsProcessing(true);
+      if (fmt === 'xlsx') {
+        const bytes = new Uint8Array(data as ArrayBuffer);
+        const ahs = studentOnboardingService.previewAhsWorkbook(bytes);
+        if (ahs.isAhsMultiSectionWorkbook) {
+          setAhsPreview(ahs);
+          return;
+        }
+      }
       const preview = studentOnboardingService.previewImport(
         fmt === 'xlsx' ? Buffer.from(data as ArrayBuffer) : (data as string),
         {
@@ -130,7 +149,51 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
       setErrorMessage(err.message || 'Error parsing uploaded file.');
     } finally {
       setIsProcessing(false);
+      setImportProgress(null);
     }
+  };
+
+  const handleExecuteAhsImport = async () => {
+    if (!ahsPreview) return;
+    const hasPassword = ahsTempPassword.trim().length >= 8;
+    try {
+      setIsProcessing(true);
+      setImportProgress({ completed: 0, total: ahsPreview.uniqueStudentCount, currentName: 'Starting...' });
+      setErrorMessage(null);
+      const report = await studentOnboardingService.provisionAhsScheduleBatch(
+        ahsPreview,
+        {
+          hodApproved: true,
+          createAuthAccounts: ahsCreateLogins && hasPassword,
+          temporaryPassword: ahsTempPassword,
+          tempPasswordExpiryDays: 7,
+          dryRun: false,
+          onProgress: (p) => setImportProgress(p),
+        },
+        currentUser
+      );
+      setAhsReport(report);
+      if (onImportComplete) {
+        await onImportComplete();
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Error provisioning AHS students.');
+    } finally {
+      setIsProcessing(false);
+      setImportProgress(null);
+    }
+  };
+
+  const handleDownloadAhsReport = () => {
+    if (!ahsReport) return;
+    const csv = studentOnboardingService.generateProvisioningReportCsv(ahsReport);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SMVMCH_AHS_Provisioning_Report_${ahsReport.batchId}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleExecuteImport = async () => {
@@ -162,6 +225,7 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
       setErrorMessage(err.message || 'Execution error during student import.');
     } finally {
       setIsProcessing(false);
+      setImportProgress(null);
     }
   };
 
@@ -181,6 +245,7 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
       alert(`Rollback failed: ${err.message}`);
     } finally {
       setIsProcessing(false);
+      setImportProgress(null);
     }
   };
 
@@ -254,67 +319,11 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
           )}
 
           {activeTab === 'upload' && !executionResult && (
-            <div className="space-y-6">
-              {/* Configuration Controls */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-[#FBF8FF] border border-neutral-200">
-                <div>
-                  <label className="block text-[11px] font-bold text-[#1A1B22] mb-1">Target Department Scope:</label>
-                  <select
-                    value={targetDept}
-                    onChange={(e) => {
-                      setTargetDept(e.target.value);
-                      if (fileContent && selectedFile) generatePreview(fileContent, fileFormat, selectedFile.name);
-                    }}
-                    disabled={currentUser.role === 'hod'}
-                    className="w-full text-xs p-2 rounded-lg border border-neutral-200 bg-white font-medium focus:ring-2 focus:ring-[#24389C]"
-                  >
-                    {currentUser.role === 'super_admin' || currentUser.role === 'admin' ? (
-                      <option value="ALL">Auto-detect from file (All Departments)</option>
-                    ) : null}
-                    {departments.map((d) => (
-                      <option key={d.code} value={d.code}>
-                        {d.code} — {d.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-[#1A1B22] mb-1">Duplicate Strategy:</label>
-                  <select
-                    value={duplicateStrategy}
-                    onChange={(e) => {
-                      setDuplicateStrategy(e.target.value as any);
-                      if (fileContent && selectedFile) generatePreview(fileContent, fileFormat, selectedFile.name);
-                    }}
-                    className="w-full text-xs p-2 rounded-lg border border-neutral-200 bg-white font-medium focus:ring-2 focus:ring-[#24389C]"
-                  >
-                    <option value="skip">Skip duplicates (Recommended)</option>
-                    <option value="update">Update existing records</option>
-                    <option value="reject">Reject entire file on duplicate</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col justify-end space-y-2">
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={isDryRun}
-                      onChange={(e) => setIsDryRun(e.target.checked)}
-                      className="rounded text-[#24389C] focus:ring-[#24389C]"
-                    />
-                    <span className="text-xs font-bold text-neutral-900">Dry-Run Simulation Mode</span>
-                  </label>
-                  <span className="text-[10px] text-[#57657A]">
-                    Simulate full pipeline without writing to database.
-                  </span>
-                </div>
-              </div>
-
-              {/* Upload Drop Zone */}
+            <div className="space-y-5">
+              {/* Upload Drop Zone (Clean & First) */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-neutral-200 hover:border-[#24389C] bg-[#FBF8FF] hover:bg-white rounded-2xl p-8 text-center cursor-pointer transition-all space-y-3"
+                className="border-2 border-dashed border-neutral-200 hover:border-[#24389C] bg-[#FBF8FF] hover:bg-white rounded-2xl p-6 text-center cursor-pointer transition-all space-y-2"
               >
                 <input
                   ref={fileInputRef}
@@ -338,6 +347,135 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                   Columns: register_number, name, email, department, academic_year, phone, mentor, batch
                 </div>
               </div>
+
+              {/* AHS Multi-Section Workbook Preview */}
+              {ahsPreview && !ahsReport && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+                      <div className="text-[11px] text-neutral-500 font-semibold">Student Rows</div>
+                      <div className="text-lg font-bold text-neutral-900">{ahsPreview.totalStudentRows}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+                      <div className="text-[11px] text-neutral-500 font-semibold">Unique Students</div>
+                      <div className="text-lg font-bold text-neutral-900">{ahsPreview.uniqueStudentCount}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+                      <div className="text-[11px] text-neutral-500 font-semibold">AHS Departments</div>
+                      <div className="text-lg font-bold text-neutral-900">{ahsPreview.departments.length}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+                      <div className="text-[11px] text-neutral-500 font-semibold">Duplicates / Anomalies</div>
+                      <div className="text-lg font-bold text-neutral-900">
+                        {ahsPreview.duplicateRowsCount} / {ahsPreview.anomalyCount}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border border-neutral-200 rounded-xl overflow-hidden">
+                    <div className="p-2.5 bg-[#FBF8FF] border-b border-neutral-200 font-bold text-xs text-[#1A1B22]">
+                      Department-wise Breakdown &amp; Shared Postings
+                    </div>
+                    <div className="max-h-44 overflow-y-auto">
+                      <table className="w-full text-left text-[11px]">
+                        <thead className="bg-[#EFEDF6] text-[#57657A] uppercase text-[9px] font-bold">
+                          <tr>
+                            <th className="p-2">Dept</th>
+                            <th className="p-2">Course</th>
+                            <th className="p-2">Unique</th>
+                            <th className="p-2">Posting Area</th>
+                            <th className="p-2">Timing</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-100">
+                          {ahsPreview.departments.map((d) => (
+                            <tr key={d.departmentCode}>
+                              <td className="p-2 font-mono font-bold">{d.departmentCode}</td>
+                              <td className="p-2">{d.courseName}</td>
+                              <td className="p-2 font-semibold">{d.uniqueStudents}</td>
+                              <td className="p-2 max-w-[180px] truncate">{d.postingAreas.join(' / ')}</td>
+                              <td className="p-2 max-w-[160px] truncate">{d.postingTimings.join(' / ')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {ahsPreview.exceptionReport.length > 0 && (
+                    <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1.5">
+                      <div className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
+                        <AlertTriangle className="w-4 h-4" />
+                        <span>Data Exception &amp; Duplicate Report ({ahsPreview.exceptionReport.length})</span>
+                      </div>
+                      <div className="max-h-28 overflow-y-auto space-y-1 text-[11px] text-neutral-700">
+                        {ahsPreview.exceptionReport.map((ex, i) => (
+                          <div key={i} className="bg-white p-1.5 rounded border border-neutral-100">
+                            <strong>Row {ex.sourceRowNumber} ({ex.departmentCode}):</strong>{' '}
+                            {ex.anomalies.map((a) => a.message).join(' ')}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-4 rounded-xl bg-[#FBF8FF] border border-neutral-200 space-y-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-neutral-800 mb-1">
+                        Temporary Password for Student Logins (min 8 chars, optional)
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showAhsPassword ? 'text' : 'password'}
+                          value={ahsTempPassword}
+                          onChange={(e) => {
+                            setAhsTempPassword(e.target.value);
+                            setAhsCreateLogins(e.target.value.trim().length >= 8);
+                          }}
+                          placeholder="Enter common temporary password"
+                          className="w-full pl-3 pr-9 py-2 text-xs rounded-lg border border-neutral-300 bg-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowAhsPassword((prev) => !prev)}
+                          aria-label={showAhsPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700"
+                        >
+                          {showAhsPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-neutral-500">
+                      With a temporary password, each student gets username <strong>&lt;RegisterNo&gt;</strong> (<code>&lt;regno&gt;@smvmch.ac.in</code>) and must change it on first login. Leave blank to import schedules only.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {ahsReport && (
+                <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5" />
+                      <span>AHS Import &amp; Provisioning Complete ({ahsReport.batchId})</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDownloadAhsReport}
+                      className="px-3 py-1.5 rounded-lg bg-[#24389C] text-white text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download Login Report (No Passwords)</span>
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div>Created: <strong>{ahsReport.accountsCreated}</strong></div>
+                    <div>Existing Updated: <strong>{ahsReport.existingAccountsUpdated}</strong></div>
+                    <div>Duplicates Skipped: <strong>{ahsReport.duplicatesDetected}</strong></div>
+                    <div>Invalid / Failed: <strong>{ahsReport.invalidOrFailedCount}</strong></div>
+                  </div>
+                </div>
+              )}
 
               {/* Live Preview Section */}
               {previewResult && (
@@ -569,6 +707,30 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
             >
               Cancel
             </button>
+
+            {activeTab === 'upload' && !executionResult && !ahsReport && ahsPreview && (
+              <button
+                onClick={handleExecuteAhsImport}
+                disabled={isProcessing}
+                className="px-5 py-2 text-xs font-bold rounded-xl bg-[#24389C] text-white hover:bg-[#1C2C7B] disabled:opacity-50 transition-all flex items-center space-x-1.5 shadow-xs"
+              >
+                {isProcessing ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>
+                      {importProgress
+                        ? `Importing ${importProgress.completed}/${importProgress.total}...`
+                        : 'Importing...'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span>Import &amp; Add Students ({ahsPreview.uniqueStudentCount})</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            )}
 
             {activeTab === 'upload' && !executionResult && previewResult && (
               <button
