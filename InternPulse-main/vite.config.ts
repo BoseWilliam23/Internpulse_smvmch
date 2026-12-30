@@ -27,6 +27,9 @@ export default defineConfig(() => {
   const buildId = Date.now().toString();
   return {
     plugins: [react(), tailwindcss(), versionManifestPlugin(buildId)],
+    test: {
+      setupFiles: ['./scripts/setup-vitest.ts'],
+    },
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
       __APP_BUILD_ID__: JSON.stringify(buildId),

@@ -11,3 +11,10 @@ backups/
 InternPulse-main/backups/
 
 .neon
+student_login_credentials.csv
+*.apk
+*.ipa
+IOS_APPLICATION/
+InternPulse-main/ios/.symlinks/
+InternPulse-main/ios/Runner.xcodeproj/xcuserdata/
+InternPulse-main/ios/Runner.xcworkspace/xcuserdata/

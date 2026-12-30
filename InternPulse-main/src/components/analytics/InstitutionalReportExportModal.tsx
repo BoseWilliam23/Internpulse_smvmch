@@ -95,11 +95,18 @@ export const InstitutionalReportExportModal: React.FC<InstitutionalReportExportM
         const textBody = String(result.content || '');
         const printWin = typeof window !== 'undefined' ? window.open('', '_blank', 'width=960,height=720') : null;
         if (printWin) {
-          const escaped = textBody
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
-          printWin.document.write(`<!doctype html><html><head><title>${result.fileName}</title><style>body{font-family:'IBM Plex Sans',Arial,sans-serif;padding:32px;color:#111827}h1{font-size:18px;margin:0 0 4px;color:#3A4482}p{font-size:12px;color:#6b7280;margin:0 0 16px}pre{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.5;white-space:pre-wrap;background:#f9fafb;border:1px solid #e5e7eb;padding:16px;border-radius:8px}@media print{body{padding:12px}}</style></head><body><h1>Sri Manakula Vinayagar Medical College &amp; Hospital — InternPulse</h1><p>Report: ${reportType.replace(/_/g, ' ')} • Records: ${result.recordCount}</p><pre>${escaped}</pre><script>window.onload=function(){window.print();}</script></body></html>`);
+          const escapeHtml = (value: string) =>
+            String(value)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;');
+          const escaped = escapeHtml(textBody);
+          const safeTitle = escapeHtml(result.fileName);
+          const safeReportLabel = escapeHtml(reportType.replace(/_/g, ' '));
+          const safeCount = escapeHtml(String(result.recordCount));
+          printWin.document.write(`<!doctype html><html><head><title>${safeTitle}</title><style>body{font-family:'IBM Plex Sans',Arial,sans-serif;padding:32px;color:#111827}h1{font-size:18px;margin:0 0 4px;color:#3A4482}p{font-size:12px;color:#6b7280;margin:0 0 16px}pre{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.5;white-space:pre-wrap;background:#f9fafb;border:1px solid #e5e7eb;padding:16px;border-radius:8px}@media print{body{padding:12px}}</style></head><body><h1>Sri Manakula Vinayagar Medical College &amp; Hospital — InternPulse</h1><p>Report: ${safeReportLabel} • Records: ${safeCount}</p><pre>${escaped}</pre><script>window.onload=function(){window.print();}</script></body></html>`);
           printWin.document.close();
           setExportSuccess(`Opened printable PDF view for ${result.fileName} (${result.recordCount} records)`);
           return;

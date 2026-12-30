@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
           TAG="v${CLEAN_VER}"
-          BUILD_NUM=$((10 + ${{ github.run_number }}))
+          BUILD_NUM=$((14 + ${{ github.run_number }}))
           echo "version=${CLEAN_VER}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "build_number=${BUILD_NUM}" >> "$GITHUB_OUTPUT"
@@ -201,3 +201,65 @@ jobs:
             InternPulse-main/build/app/outputs/flutter-apk/InternPulse-v${{ steps.meta.outputs.version }}-arm64-v8a.apk
             InternPulse-main/build/app/outputs/flutter-apk/InternPulse-v${{ steps.meta.outputs.version }}-armeabi-v7a.apk
             InternPulse-main/build/app/outputs/bundle/release/InternPulse-v${{ steps.meta.outputs.version }}.aab
+
+  publish-ios-release:
+    name: Build & Attach iOS Release IPA (Unsigned)
+    needs: publish-mobile-release
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: InternPulse-main
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Release Version & Tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW_VER="${{ inputs.version }}"
+          else
+            RAW_VER="${GITHUB_REF_NAME}"
+          fi
+          CLEAN_VER="${RAW_VER#v}"
+          CLEAN_VER="${CLEAN_VER#V}"
+          echo "version=${CLEAN_VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${CLEAN_VER}" >> "$GITHUB_OUTPUT"
+          echo "build_number=$((14 + ${{ github.run_number }}))" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter SDK (Stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies & CocoaPods
+        run: |
+          flutter pub get
+          cd ios
+          pod install --repo-update
+
+      - name: Build iOS Release (Unsigned) & Package IPA (v${{ steps.meta.outputs.version }})
+        run: |
+          VER="${{ steps.meta.outputs.version }}"
+          BN="${{ steps.meta.outputs.build_number }}"
+          SB_URL="https://ydigmtvjmutskcfnjxhh.supabase.co"
+          SB_KEY="sb_publishable_TtCu-0WvtO8IwNbMNPMX0Q_v-HmEEiT"
+          flutter build ios --release --no-codesign \
+            --build-name="$VER" \
+            --build-number="$BN" \
+            --dart-define="INTERNPULSE_APP_VERSION=$VER" \
+            --dart-define="SUPABASE_URL=$SB_URL" \
+            --dart-define="SUPABASE_ANON_KEY=$SB_KEY"
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          (cd build/ios/ipa && zip -qry "InternPulse-v${VER}-ios-unsigned.ipa" Payload)
+          rm -rf build/ios/ipa/Payload
+
+      - name: Attach iOS Unsigned IPA to GitHub Release (${{ steps.meta.outputs.tag }})
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          files: |
+            InternPulse-main/build/ios/ipa/InternPulse-v${{ steps.meta.outputs.version }}-ios-unsigned.ipa
