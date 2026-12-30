@@ -62,7 +62,7 @@ class _StudentAttendanceScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Attendance & Geofence Logs'),
         leading: IconButton(
@@ -83,7 +83,7 @@ class _StudentAttendanceScreenState
   Widget _buildBody() {
     // 1. Loading State
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -92,7 +92,7 @@ class _StudentAttendanceScreenState
             Text(
               'Fetching attendance records from Supabase...',
               style:
-                  TextStyle(fontSize: 13, color: PulseColors.onSurfaceVariant),
+                  TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -117,19 +117,19 @@ class _StudentAttendanceScreenState
                     size: 36, color: PulseColors.error),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Unable to Load Attendance',
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: PulseColors.onSurface),
+                    color: Theme.of(context).colorScheme.onSurface),
               ),
               const SizedBox(height: 8),
               Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 13, color: PulseColors.onSurfaceVariant),
+                style: TextStyle(
+                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
@@ -154,26 +154,26 @@ class _StudentAttendanceScreenState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLow,
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.event_busy_rounded,
-                    size: 36, color: PulseColors.onSurfaceVariant),
+                child: Icon(Icons.event_busy_rounded,
+                    size: 36, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'No Attendance Sessions Recorded',
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: PulseColors.onSurface),
+                    color: Theme.of(context).colorScheme.onSurface),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Your daily check-in and check-out logs verified against approved geofence facilities will appear here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 13, color: PulseColors.onSurfaceVariant),
+                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
               OutlinedButton.icon(
@@ -231,12 +231,12 @@ class _StudentAttendanceScreenState
 
           const SizedBox(height: 20),
 
-          const Text(
+          Text(
             'Daily Check-in & Check-out History',
             style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: PulseColors.onSurface),
+                color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(height: 12),
 
@@ -256,9 +256,9 @@ class _StudentAttendanceScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,16 +267,16 @@ class _StudentAttendanceScreenState
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: PulseColors.onSurface),
+                color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(height: 2),
           Text(
             title,
-            style: const TextStyle(
-                fontSize: 11, color: PulseColors.onSurfaceVariant),
+            style: TextStyle(
+                fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -297,9 +297,9 @@ class _StudentAttendanceScreenState
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,10 +309,10 @@ class _StudentAttendanceScreenState
             children: [
               Text(
                 dateStr,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: PulseColors.onSurface),
+                    color: Theme.of(context).colorScheme.onSurface),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -361,9 +361,9 @@ class _StudentAttendanceScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Check In',
+                    Text('Check In',
                         style: TextStyle(
-                            fontSize: 11, color: PulseColors.onSurfaceVariant)),
+                            fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 2),
                     Text(checkInTime,
                         style: const TextStyle(
@@ -375,9 +375,9 @@ class _StudentAttendanceScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Check Out',
+                    Text('Check Out',
                         style: TextStyle(
-                            fontSize: 11, color: PulseColors.onSurfaceVariant)),
+                            fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 2),
                     Text(checkOutTime,
                         style: const TextStyle(
@@ -389,9 +389,9 @@ class _StudentAttendanceScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Total Hours',
+                    Text('Total Hours',
                         style: TextStyle(
-                            fontSize: 11, color: PulseColors.onSurfaceVariant)),
+                            fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 2),
                     Text('${record.totalHours.toStringAsFixed(1)} hrs',
                         style: const TextStyle(
@@ -409,7 +409,7 @@ class _StudentAttendanceScreenState
               'Notes: ${record.notes}',
               style: TextStyle(
                   fontSize: 11,
-                  color: PulseColors.onSurfaceVariant,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontStyle: FontStyle.italic),
             ),
           ],

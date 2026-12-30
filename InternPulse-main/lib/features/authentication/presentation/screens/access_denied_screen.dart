@@ -18,7 +18,7 @@ class AccessDeniedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -29,7 +29,7 @@ class AccessDeniedScreen extends StatelessWidget {
                 elevation: 2,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: PulseColors.outlineVariant),
+                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(28.0),
@@ -51,12 +51,12 @@ class AccessDeniedScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Access Denied',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: PulseColors.onSurface,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -70,12 +70,12 @@ class AccessDeniedScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'You do not have the required institutional authorization to access this screen.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
-                          color: PulseColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           height: 1.4,
                         ),
                       ),
@@ -85,19 +85,19 @@ class AccessDeniedScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: PulseColors.surfaceContainerLow,
+                            color: Theme.of(context).colorScheme.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(10),
                             border:
-                                Border.all(color: PulseColors.outlineVariant),
+                                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              Text(
                                 'Current Assigned Role:',
                                 style: TextStyle(
                                     fontSize: 12,
-                                    color: PulseColors.onSurfaceVariant),
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant),
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(

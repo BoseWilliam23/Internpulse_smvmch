@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Megaphone,
   Send,
@@ -182,7 +182,10 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string, noticeTitle?: string) => {
+    if (!window.confirm(`Delete notice${noticeTitle ? ` "${noticeTitle}"` : ''}?`)) {
+      return;
+    }
     setFeedback(null);
     try {
       const client = isSupabaseConfigured ? getSupabaseClient() : null;
@@ -192,6 +195,7 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
       }
       const next = notices.filter((n) => n.id !== id);
       setNotices(next);
+      setFeedback({ type: 'success', text: 'Notice deleted.' });
       try {
         localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(next));
       } catch {
@@ -391,7 +395,7 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
                   {canManage && (
                     <button
                       type="button"
-                      onClick={() => void handleDelete(notice.id)}
+                      onClick={() => void handleDelete(notice.id, notice.title)}
                       title="Delete notice"
                       className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-rose-50 shrink-0 transition-colors"
                     >

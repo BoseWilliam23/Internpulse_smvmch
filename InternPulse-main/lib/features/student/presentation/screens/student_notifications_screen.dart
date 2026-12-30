@@ -127,7 +127,7 @@ class _StudentNotificationsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Institutional Notifications'),
         leading: IconButton(
@@ -169,8 +169,8 @@ class _StudentNotificationsScreenState
               Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 13, color: PulseColors.onSurfaceVariant),
+                style: TextStyle(
+                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
@@ -194,26 +194,26 @@ class _StudentNotificationsScreenState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLow,
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.notifications_off_outlined,
-                    size: 36, color: PulseColors.onSurfaceVariant),
+                child: Icon(Icons.notifications_off_outlined,
+                    size: 36, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'You are all caught up!',
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: PulseColors.onSurface),
+                    color: Theme.of(context).colorScheme.onSurface),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'No new announcements or geofence verification alerts.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 13, color: PulseColors.onSurfaceVariant),
+                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -269,12 +269,12 @@ class _StudentNotificationsScreenState
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: item.isRead
-              ? PulseColors.surfaceContainerLowest
+              ? Theme.of(context).colorScheme.surfaceContainerLowest
               : PulseColors.primary.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: item.isRead
-                ? PulseColors.outlineVariant
+                ? Theme.of(context).colorScheme.outlineVariant
                 : PulseColors.primary.withValues(alpha: 0.2),
           ),
         ),
@@ -304,7 +304,7 @@ class _StudentNotificationsScreenState
                             fontSize: 13,
                             fontWeight:
                                 item.isRead ? FontWeight.w600 : FontWeight.bold,
-                            color: PulseColors.onSurface,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -324,7 +324,7 @@ class _StudentNotificationsScreenState
                     item.message,
                     style: TextStyle(
                       fontSize: 12,
-                      color: PulseColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       height: 1.3,
                     ),
                   ),
@@ -333,7 +333,7 @@ class _StudentNotificationsScreenState
                     '${item.createdAt.day}/${item.createdAt.month} • ${item.createdAt.hour.toString().padLeft(2, '0')}:${item.createdAt.minute.toString().padLeft(2, '0')}',
                     style: TextStyle(
                         fontSize: 10,
-                        color: PulseColors.onSurfaceVariant
+                        color: Theme.of(context).colorScheme.onSurfaceVariant
                             .withValues(alpha: 0.7)),
                   ),
                 ],

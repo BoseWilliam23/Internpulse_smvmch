@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/auth/supabase_auth_service.dart';
@@ -289,9 +289,9 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
     final filtered = _filteredStudents;
 
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -305,7 +305,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style:
-                  TextStyle(fontSize: 11, color: PulseColors.onSurfaceVariant),
+                  TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -386,9 +386,9 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLow,
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -460,12 +460,12 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
               ],
 
               // Top HOD Statistics (1,250 Total, 820 Active, 210 Completed, 75 At Risk, 32 Inactive)
-              const Text(
+              Text(
                 'College-Level Internship Activity',
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: PulseColors.onSurface),
+                    color: Theme.of(context).colorScheme.onSurface),
               ),
               const SizedBox(height: 12),
               LayoutBuilder(
@@ -543,20 +543,20 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLowest,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'YEAR-WISE CLASSIFICATION',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
-                        color: PulseColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -631,10 +631,10 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'No students requiring attention yet. Add students through the application to begin monitoring.',
                         style: TextStyle(
-                            fontSize: 12, color: PulseColors.onSurfaceVariant),
+                            fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -643,11 +643,11 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: PulseColors.surfaceContainerLowest,
+                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: PulseColors.outlineVariant),
+                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                   ),
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -660,7 +660,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: PulseColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -670,7 +670,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                       Text(
                         'Add mentors and students to begin tracking internship progress.',
                         style: TextStyle(
-                            fontSize: 12, color: PulseColors.onSurfaceVariant),
+                            fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -691,18 +691,18 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'All Students Directory',
                           style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: PulseColors.onSurface),
+                              color: Theme.of(context).colorScheme.onSurface),
                         ),
                         Text(
                           'Showing ${filtered.length} of ${_collegeStudents.length} matching students',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12,
-                              color: PulseColors.onSurfaceVariant),
+                              color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -731,9 +731,9 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLowest,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -892,15 +892,15 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
               // Professional HOD Student Management Table
               Container(
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLowest,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(
                     headingRowColor: WidgetStateProperty.all(
-                        PulseColors.surfaceContainerLow),
+                        Theme.of(context).colorScheme.surfaceContainerLow),
                     columns: const [
                       DataColumn(
                           label: Text('Student ID',
@@ -981,9 +981,9 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                           DataCell(
                               PulseStatusBadge(status: status, fontSize: 11)),
                           DataCell(Text(st['lastActivity'],
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 11,
-                                  color: PulseColors.onSurfaceVariant))),
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant))),
                         ],
                       );
                     }).toList(),
@@ -1007,12 +1007,12 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
         decoration: BoxDecoration(
           color: isSelected
               ? PulseColors.primary
-              : PulseColors.surfaceContainerLow,
+              : Theme.of(context).colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
               color: isSelected
                   ? PulseColors.primary
-                  : PulseColors.outlineVariant),
+                  : Theme.of(context).colorScheme.outlineVariant),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1022,7 +1022,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : PulseColors.onSurface,
+                color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 2),
@@ -1032,7 +1032,7 @@ class _HodDashboardScreenState extends State<HodDashboardScreen> {
                 fontSize: 10,
                 color: isSelected
                     ? Colors.white.withValues(alpha: 0.85)
-                    : PulseColors.onSurfaceVariant,
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],

@@ -113,7 +113,7 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Location & Radius',
@@ -131,9 +131,9 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: PulseColors.surfaceContainerLowest,
+                      color: Theme.of(context).colorScheme.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: PulseColors.outlineVariant),
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,10 +146,10 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
                             Expanded(
                               child: Text(
                                 _locationName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: PulseColors.onSurface,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -158,9 +158,9 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _address,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: PulseColors.onSurfaceVariant,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -168,17 +168,17 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: PulseColors.surfaceContainerLow,
+                            color: Theme.of(context).colorScheme.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(8),
                             border:
-                                Border.all(color: PulseColors.outlineVariant),
+                                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                           ),
                           child: Text(
                             'GPS: ${_latitude.toStringAsFixed(6)}, ${_longitude.toStringAsFixed(6)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: PulseColors.onSurface,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -192,9 +192,9 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: PulseColors.surfaceContainerLowest,
+                      color: Theme.of(context).colorScheme.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: PulseColors.outlineVariant),
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,7 +253,7 @@ class _HodLocationRadiusScreenState extends State<HodLocationRadiusScreen> {
                                 fontWeight: FontWeight.w600,
                                 color: selected
                                     ? Colors.white
-                                    : PulseColors.onSurface,
+                                    : Theme.of(context).colorScheme.onSurface,
                               ),
                               onSelected: (_) =>
                                   setState(() => _radiusMeters = preset),

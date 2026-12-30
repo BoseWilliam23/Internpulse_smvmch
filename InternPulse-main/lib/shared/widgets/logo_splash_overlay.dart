@@ -91,7 +91,7 @@ class _LogoSplashOverlayState extends State<LogoSplashOverlay>
     return FadeTransition(
       opacity: _exitOpacity,
       child: Material(
-        color: PulseColors.background,
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -139,7 +139,7 @@ class _LogoSplashOverlayState extends State<LogoSplashOverlay>
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(22),
                                 border: Border.all(
-                                  color: PulseColors.outlineVariant,
+                                  color: Theme.of(context).colorScheme.outlineVariant,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
@@ -180,13 +180,13 @@ class _LogoSplashOverlayState extends State<LogoSplashOverlay>
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Sri Manakula Vinayagar Medical College & Hospital',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: PulseColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],

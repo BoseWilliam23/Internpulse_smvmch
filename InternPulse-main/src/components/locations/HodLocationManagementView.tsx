@@ -103,16 +103,18 @@ export const HodLocationManagementView: React.FC<HodLocationManagementViewProps>
     if (!radiusModalLocation) return;
     try {
       setIsAdjustingRadius(true);
+      const clampedRadius = Math.max(50, Math.min(1000, Number(newRadiusInput) || 150));
+      setNewRadiusInput(clampedRadius);
       const reason = radiusChangeReason.trim().length >= 5
         ? radiusChangeReason.trim()
         : 'Updated by HOD';
       await locationRepository.updateGeofenceRadius(
         radiusModalLocation.id,
-        newRadiusInput,
+        clampedRadius,
         reason,
         currentUser
       );
-      showSuccessNotice(`Geofence radius updated to ${newRadiusInput}m for '${radiusModalLocation.locationName}'.`);
+      showSuccessNotice(`Geofence radius updated to ${clampedRadius}m for '${radiusModalLocation.locationName}'.`);
       setRadiusModalLocation(null);
       setRadiusChangeReason('');
     } catch (err: any) {
@@ -555,14 +557,6 @@ export const HodLocationManagementView: React.FC<HodLocationManagementViewProps>
                     )}
 
                     <button
-                      onClick={() => openRadiusModal(loc)}
-                      className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-neutral-200 text-[#3A4482] bg-white hover:bg-neutral-50 transition-all flex items-center space-x-1"
-                    >
-                      <Sliders className="w-3.5 h-3.5" />
-                      <span>Radius</span>
-                    </button>
-
-                    <button
                       onClick={() => handleToggleStatus(loc.id)}
                       className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all flex items-center space-x-1 ${
                         isActive
@@ -717,7 +711,8 @@ export const HodLocationManagementView: React.FC<HodLocationManagementViewProps>
                       max="1000"
                       step="10"
                       value={newRadiusInput}
-                      onChange={(e) => setNewRadiusInput(Math.max(50, Math.min(1000, Number(e.target.value))))}
+                      onChange={(e) => setNewRadiusInput(Number(e.target.value))}
+                      onBlur={() => setNewRadiusInput((v) => Math.max(50, Math.min(1000, Number(v) || 150)))}
                       className="w-20 px-2 py-1 text-xs text-right font-mono font-bold rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#3A4482]"
                     />
                     <span className="text-neutral-500 font-semibold">m</span>

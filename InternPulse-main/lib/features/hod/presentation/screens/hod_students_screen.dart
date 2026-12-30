@@ -7,7 +7,7 @@ class HodStudentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('All College Interns (SMVMCH)')),
       body: const SingleChildScrollView(
         padding: EdgeInsets.all(20),
@@ -25,7 +25,7 @@ class HodDepartmentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Department of Allied Sciences')),
       body: const SingleChildScrollView(
         padding: EdgeInsets.all(20),
@@ -43,7 +43,7 @@ class HodMentorsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Faculty Mentors Matrix')),
       body: const SingleChildScrollView(
         padding: EdgeInsets.all(20),
@@ -62,7 +62,7 @@ class HodAtRiskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('College At-Risk Students')),
       body: const SingleChildScrollView(
         padding: EdgeInsets.all(20),

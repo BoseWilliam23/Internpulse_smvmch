@@ -112,6 +112,8 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
       reader.readAsDataURL(file);
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Unable to upload photograph. Please try again.' });
+    } finally {
+      e.target.value = '';
     }
   };
 

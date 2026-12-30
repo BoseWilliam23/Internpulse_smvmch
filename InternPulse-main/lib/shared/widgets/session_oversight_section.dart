@@ -79,7 +79,7 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
         lbl == 'MISSED') {
       return PulseColors.warning;
     }
-    return PulseColors.onSurfaceVariant;
+    return Theme.of(context).colorScheme.onSurfaceVariant;
   }
 
   @override
@@ -90,9 +90,9 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,17 +110,17 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                       widget.isHod
                           ? 'Institution Sessions & 3-Check Monitor'
                           : 'Assigned Students â€” Sessions & 3 Checks',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: PulseColors.onSurface,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Text(
                       'Active: $activeCount â€¢ Total Records: ${_sessions.length} â€¢ Alerts: ${_alerts.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: PulseColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -154,10 +154,10 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                 children: [
                   Text(
                     'Geofence & Verification Alerts (${_alerts.length})',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: PulseColors.onSurface,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -168,9 +168,9 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                         'â€¢ ${a['student_name'] ?? 'Student'} (${a['register_number'] ?? ''}): ${a['verification_result'] ?? ''} â€” ${a['remarks'] ?? ''}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: PulseColors.onSurface,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     );
@@ -185,9 +185,9 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
               _loading
                   ? 'Loading session telemetry...'
                   : 'No active or recent student internship sessions recorded yet.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: PulseColors.onSurfaceVariant,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             )
           else
@@ -203,9 +203,9 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: PulseColors.background,
+                    color: Theme.of(context).scaffoldBackgroundColor,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: PulseColors.outlineVariant),
+                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,10 +215,10 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                           Expanded(
                             child: Text(
                               '${s['student_name'] ?? 'Student'} (${s['register_number'] ?? ''})',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: PulseColors.onSurface,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -228,7 +228,7 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                             decoration: BoxDecoration(
                               color: (isActive && isConnected
                                       ? PulseColors.success
-                                      : PulseColors.onSurfaceVariant)
+                                      : Theme.of(context).colorScheme.onSurfaceVariant)
                                   .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -241,7 +241,7 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                                 fontWeight: FontWeight.w700,
                                 color: isActive && isConnected
                                     ? PulseColors.success
-                                    : PulseColors.onSurfaceVariant,
+                                    : Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -250,9 +250,9 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                       const SizedBox(height: 4),
                       Text(
                         '${s['session_date'] ?? ''} â€¢ Start ${_fmtTime(s['started_at'])} â€¢ End ${_fmtTime(s['ended_at'])}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: PulseColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 8),

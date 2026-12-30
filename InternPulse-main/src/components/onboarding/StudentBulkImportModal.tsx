@@ -43,8 +43,6 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
   currentUser,
   onImportComplete,
 }) => {
-  if (!isOpen) return null;
-
   const [activeTab, setActiveTab] = useState<'upload' | 'history'>('upload');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileContent, setFileContent] = useState<string | ArrayBuffer | null>(null);
@@ -133,7 +131,7 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
         }
       }
       const preview = studentOnboardingService.previewImport(
-        fmt === 'xlsx' ? Buffer.from(data as ArrayBuffer) : (data as string),
+        fmt === 'xlsx' ? new Uint8Array(data as ArrayBuffer) : (data as string),
         {
           fileName: name,
           fileFormat: fmt,
@@ -204,7 +202,7 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
       setErrorMessage(null);
 
       const result = await studentOnboardingService.executeImport(
-        fileFormat === 'xlsx' ? Buffer.from(fileContent as ArrayBuffer) : (fileContent as string),
+        fileFormat === 'xlsx' ? new Uint8Array(fileContent as ArrayBuffer) : (fileContent as string),
         {
           fileName: selectedFile.name,
           fileFormat,
@@ -248,6 +246,8 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
       setImportProgress(null);
     }
   };
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[1000] bg-black/60  flex items-center justify-center p-4 overflow-y-auto">

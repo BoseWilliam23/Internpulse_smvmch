@@ -101,6 +101,114 @@ export function createApiApp(): Express {
   });
 
   // Optional Supabase Admin user management when SUPABASE_SERVICE_ROLE_KEY is configured
+  app.patch('/api/auth/admin/user', async (req: Request, res: Response) => {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (!serviceKey) {
+      res.status(501).json({ data: null, error: { message: 'SUPABASE_SERVICE_ROLE_KEY is not configured.' } });
+      return;
+    }
+    const authHeader = req.headers.authorization;
+    if (!authHeader?.startsWith('Bearer ')) {
+      res.status(401).json({ data: null, error: { message: 'Authentication required.' } });
+      return;
+    }
+    const adminClient = createClient(SUPABASE_URL, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data: callerAuth } = await adminClient.auth.getUser(authHeader.slice(7).trim());
+    if (!callerAuth?.user) {
+      res.status(401).json({ data: null, error: { message: 'Invalid token.' } });
+      return;
+    }
+    const { data: callerProfile } = await adminClient
+      .from('profiles')
+      .select('role')
+      .eq('id', callerAuth.user.id)
+      .maybeSingle();
+    if (!callerProfile || !['hod', 'admin', 'super_admin', 'platform_super_admin'].includes(callerProfile.role)) {
+      res.status(403).json({ data: null, error: { message: 'HOD or Admin privileges required.' } });
+      return;
+    }
+
+    const body = req.body || {};
+    const email = body.email ? String(body.email).trim().toLowerCase() : '';
+    const previousEmail = body.previousEmail ? String(body.previousEmail).trim().toLowerCase() : '';
+    const password = body.password ? String(body.password) : '';
+    const fullName = body.fullName ? String(body.fullName).trim() : undefined;
+    const phone = body.phone !== undefined ? (body.phone ? String(body.phone).trim() : null) : undefined;
+    const departmentCode = body.departmentCode ? String(body.departmentCode).trim().toUpperCase() : undefined;
+    const studentId = body.studentId ? String(body.studentId).trim() : undefined;
+    const mentorId = body.mentorId !== undefined ? (body.mentorId ? String(body.mentorId).trim() : null) : undefined;
+    const batchName = body.batchName !== undefined ? (body.batchName ? String(body.batchName).trim() : null) : undefined;
+
+    if (password && password.length < 8) {
+      res.status(400).json({ data: null, error: { message: 'Password must be at least 8 characters.' } });
+      return;
+    }
+
+    // Locate target profile securely
+    let targetProfile: { id: string; role: string; email: string | null } | null = null;
+    if (studentId) {
+      const { data } = await adminClient.from('profiles').select('id, role, email').eq('student_id', studentId).maybeSingle();
+      if (data) targetProfile = data;
+    }
+    if (!targetProfile && mentorId && !studentId) {
+      const { data } = await adminClient.from('profiles').select('id, role, email').eq('mentor_id', mentorId).maybeSingle();
+      if (data) targetProfile = data;
+    }
+    if (!targetProfile && previousEmail) {
+      const { data } = await adminClient.from('profiles').select('id, role, email').ilike('email', previousEmail).maybeSingle();
+      if (data) targetProfile = data;
+    }
+    if (!targetProfile && email) {
+      const { data } = await adminClient.from('profiles').select('id, role, email').ilike('email', email).maybeSingle();
+      if (data) targetProfile = data;
+    }
+
+    if (!targetProfile) {
+      res.status(404).json({ data: null, error: { message: 'User profile not found for update.' } });
+      return;
+    }
+    if (!['student', 'mentor'].includes(targetProfile.role)) {
+      res.status(403).json({ data: null, error: { message: 'Only student and mentor accounts can be updated here.' } });
+      return;
+    }
+
+    const authUpdate: Record<string, any> = {};
+    if (email && email !== (targetProfile.email || '').toLowerCase()) authUpdate.email = email;
+    if (password) authUpdate.password = password;
+    if (fullName || departmentCode) {
+      authUpdate.user_metadata = {
+        ...(fullName ? { full_name: fullName } : {}),
+        ...(departmentCode ? { department_code: departmentCode } : {}),
+      };
+    }
+
+    if (Object.keys(authUpdate).length > 0) {
+      const { error: authErr } = await adminClient.auth.admin.updateUserById(targetProfile.id, authUpdate);
+      if (authErr) {
+        res.status(400).json({ data: null, error: { message: authErr.message } });
+        return;
+      }
+    }
+
+    const profileUpdate: Record<string, any> = { updated_at: new Date().toISOString() };
+    if (email) profileUpdate.email = email;
+    if (fullName) profileUpdate.full_name = fullName;
+    if (phone !== undefined) profileUpdate.phone = phone;
+    if (departmentCode) profileUpdate.department_code = departmentCode;
+    if (mentorId !== undefined) profileUpdate.mentor_id = mentorId;
+    if (batchName !== undefined) profileUpdate.batch_name = batchName;
+
+    const { error: profErr } = await adminClient.from('profiles').update(profileUpdate).eq('id', targetProfile.id);
+    if (profErr) {
+      res.status(400).json({ data: null, error: { message: profErr.message } });
+      return;
+    }
+
+    res.json({ data: { updatedUserId: targetProfile.id }, error: null });
+  });
+
   app.delete('/api/auth/admin/user', async (req: Request, res: Response) => {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
     if (!serviceKey) {

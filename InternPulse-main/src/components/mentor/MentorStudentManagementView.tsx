@@ -57,6 +57,7 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
   const [filterYear, setFilterYear] = useState('All Years');
   const [filterStatus, setFilterStatus] = useState('All Status');
   const [filterAccountStatus, setFilterAccountStatus] = useState('All');
+  const [filterNeedsAttention, setFilterNeedsAttention] = useState(false);
 
   // Modals state
   const [profileModalStudent, setProfileModalStudent] = useState<StudentRecord | null>(null);
@@ -84,6 +85,15 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
   // Filtered Students Stream
   const filteredStudents = useMemo(() => {
     return scopedStudents.filter(s => {
+      if (filterNeedsAttention) {
+        const sAccount = s.accountStatus || 'active';
+        const isNeedsAttention =
+          s.status === 'blocked' ||
+          s.status === 'delayed' ||
+          sAccount === 'inactive' ||
+          sAccount === 'suspended';
+        if (!isNeedsAttention) return false;
+      }
       if (filterYear !== 'All Years' && s.academicYear !== filterYear && s.year !== filterYear) {
         return false;
       }
@@ -111,7 +121,7 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
       }
       return true;
     });
-  }, [scopedStudents, filterYear, filterStatus, filterAccountStatus, searchQuery]);
+  }, [scopedStudents, filterNeedsAttention, filterYear, filterStatus, filterAccountStatus, searchQuery]);
 
   // Toggle Activation
   const handleToggleActivation = async (student: StudentRecord) => {
@@ -199,6 +209,7 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -265,7 +276,7 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
       {/* Simple 3-Card Summary */}
       <div className="grid grid-cols-3 gap-3">
         <div
-          onClick={() => { setFilterYear('All Years'); setFilterStatus('All Status'); setFilterAccountStatus('All'); setSearchQuery(''); }}
+          onClick={() => { setFilterNeedsAttention(false); setFilterYear('All Years'); setFilterStatus('All Status'); setFilterAccountStatus('All'); setSearchQuery(''); }}
           className="bg-white p-3.5 rounded-xl border border-neutral-200 cursor-pointer hover:border-[#3A4482] transition-all"
         >
           <div className="text-xs font-medium text-neutral-500">All Students</div>
@@ -273,7 +284,7 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
         </div>
 
         <div
-          onClick={() => { setFilterAccountStatus('active'); setFilterStatus('All Status'); }}
+          onClick={() => { setFilterNeedsAttention(false); setFilterAccountStatus('active'); setFilterStatus('All Status'); }}
           className="bg-white p-3.5 rounded-xl border border-neutral-200 cursor-pointer hover:border-[#3A4482] transition-all"
         >
           <div className="text-xs font-medium text-neutral-500">Active</div>
@@ -281,7 +292,7 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
         </div>
 
         <div
-          onClick={() => { setFilterAccountStatus('All'); setFilterStatus('Blocked'); }}
+          onClick={() => { setFilterNeedsAttention(true); setFilterAccountStatus('All'); setFilterStatus('All Status'); }}
           className="bg-white p-3.5 rounded-xl border border-neutral-200 cursor-pointer hover:border-[#3A4482] transition-all"
         >
           <div className="text-xs font-medium text-neutral-500">Needs Attention</div>
@@ -329,10 +340,11 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
           </select>
         </div>
 
-        {(searchQuery || filterYear !== 'All Years' || filterStatus !== 'All Status' || filterAccountStatus !== 'All') && (
+        {(searchQuery || filterNeedsAttention || filterYear !== 'All Years' || filterStatus !== 'All Status' || filterAccountStatus !== 'All') && (
           <button
             onClick={() => {
               setSearchQuery('');
+              setFilterNeedsAttention(false);
               setFilterYear('All Years');
               setFilterStatus('All Status');
               setFilterAccountStatus('All');
@@ -607,13 +619,15 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
       />
 
       {/* 4. Internship Assignment Modal */}
-      <InternshipAssignmentModal
-        isOpen={!!assignmentModalStudent}
-        student={assignmentModalStudent}
-        currentUser={currentUser}
-        onClose={() => setAssignmentModalStudent(null)}
-        onAssign={handleAssignSubmit}
-      />
+      {assignmentModalStudent && (
+        <InternshipAssignmentModal
+          isOpen={true}
+          student={assignmentModalStudent}
+          currentUser={currentUser}
+          onClose={() => setAssignmentModalStudent(null)}
+          onAssign={handleAssignSubmit}
+        />
+      )}
 
     </div>
   );

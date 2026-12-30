@@ -115,7 +115,7 @@ final appRouter = GoRouter(
   redirect: (BuildContext context, GoRouterState state) {
     final authService = SupabaseAuthService();
     final session = authService.client?.auth.currentSession;
-    final isAuthenticated = session != null;
+    final isAuthenticated = session != null && !session.isExpired;
 
     final loc = state.matchedLocation;
     if (loc == AppRoutes.register) {

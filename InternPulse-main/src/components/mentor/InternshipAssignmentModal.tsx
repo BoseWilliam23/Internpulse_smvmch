@@ -41,24 +41,27 @@ export const InternshipAssignmentModal: React.FC<InternshipAssignmentModalProps>
   onClose,
   onAssign,
 }) => {
-  if (!isOpen || !student) return null;
-
   const approvedLocations: LocationRecord[] = locationRepository.getApprovedLocations();
+  const defaultLocId = student?.internshipLocationId || approvedLocations[0]?.id || '';
+  const initialLoc = approvedLocations.find(l => l.id === defaultLocId);
 
-  const [company, setCompany] = useState(student.company !== 'Not Assigned' && student.company !== 'Unassigned' ? student.company : '');
-  const [role, setRole] = useState(student.role || 'Software Intern');
-  const [selectedLocationId, setSelectedLocationId] = useState(student.internshipLocationId || approvedLocations[0]?.id || '');
-  const initialLoc = approvedLocations.find(l => l.id === (student.internshipLocationId || approvedLocations[0]?.id));
-  const [startDate, setStartDate] = useState(student.internshipStartDate || '2026-01-05');
-  const [endDate, setEndDate] = useState(student.internshipEndDate || '2026-06-30');
+  const [company, setCompany] = useState(
+    student && student.company !== 'Not Assigned' && student.company !== 'Unassigned' ? student.company : ''
+  );
+  const [role, setRole] = useState(student?.role || 'Software Intern');
+  const [selectedLocationId, setSelectedLocationId] = useState(defaultLocId);
+  const [startDate, setStartDate] = useState(student?.internshipStartDate || '2026-01-05');
+  const [endDate, setEndDate] = useState(student?.internshipEndDate || '2026-06-30');
   const [dailyHours, setDailyHours] = useState('8.0');
   const [monitoringStartTime, setMonitoringStartTime] = useState(initialLoc?.monitoringStartTime || '09:00:00');
   const [monitoringEndTime, setMonitoringEndTime] = useState(initialLoc?.monitoringEndTime || '17:00:00');
-  const [mentorName, setMentorName] = useState(student.mentor || currentUser.name);
+  const [mentorName, setMentorName] = useState(student?.mentor || currentUser.name);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  if (!isOpen || !student) return null;
 
   // When location changes, auto-fill company name and schedule
   const handleLocationChange = (locId: string) => {

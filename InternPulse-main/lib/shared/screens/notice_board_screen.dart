@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../core/auth/supabase_auth_service.dart';
 import '../../core/theme/color_schemes.dart';
 
@@ -65,7 +65,29 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
     }
   }
 
-  Future<void> _deleteNotice(String id) async {
+  Future<void> _deleteNotice(String id, [String? title]) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Notice'),
+        content: Text(
+          title != null && title.isNotEmpty
+              ? 'Delete notice "$title"?'
+              : 'Are you sure you want to delete this notice?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     try {
       final client = SupabaseAuthService().client;
       if (client == null) return;
@@ -93,7 +115,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: PulseColors.surfaceContainerLowest,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -112,12 +134,12 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Post a Notice',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: PulseColors.onSurface,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -280,7 +302,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
     final hr = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final min = dt.minute.toString().padLeft(2, '0');
     final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-    return '${dt.day}/${dt.month}/${dt.year} â€¢ $hr:$min $ampm';
+    return '${dt.day}/${dt.month}/${dt.year} • $hr:$min $ampm';
   }
 
   String _audienceLabel(String raw) {
@@ -297,7 +319,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Notice Board',
@@ -333,12 +355,12 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                           color: PulseColors.outline,
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'No notices posted yet',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: PulseColors.onSurface,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -347,9 +369,9 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                               ? 'Tap "Post Notice" to share updates with students and mentors.'
                               : 'Official announcements from your HOD will appear here.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: PulseColors.onSurfaceVariant,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -374,7 +396,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                       return Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: PulseColors.surfaceContainerLowest,
+                          color: Theme.of(context).colorScheme.surfaceContainerLowest,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isUrgent
@@ -382,7 +404,7 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                 : isImportant
                                     ? PulseColors.warning
                                         .withValues(alpha: 0.45)
-                                    : PulseColors.outlineVariant,
+                                    : Theme.of(context).colorScheme.outlineVariant,
                           ),
                         ),
                         child: Column(
@@ -400,10 +422,10 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                     children: [
                                       Text(
                                         (n['title'] ?? '').toString(),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
-                                          color: PulseColors.onSurface,
+                                          color: Theme.of(context).colorScheme.onSurface,
                                         ),
                                       ),
                                       if (isUrgent || isImportant)
@@ -439,17 +461,17 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                           ),
                                           decoration: BoxDecoration(
                                             color:
-                                                PulseColors.surfaceContainerLow,
+                                                Theme.of(context).colorScheme.surfaceContainerLow,
                                             borderRadius:
                                                 BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             _audienceLabel(audience),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w600,
                                               color:
-                                                  PulseColors.onSurfaceVariant,
+                                                  Theme.of(context).colorScheme.onSurfaceVariant,
                                             ),
                                           ),
                                         ),
@@ -465,18 +487,20 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                     ),
                                     tooltip: 'Delete Notice',
                                     visualDensity: VisualDensity.compact,
-                                    onPressed: () =>
-                                        _deleteNotice(n['id'].toString()),
+                                    onPressed: () => _deleteNotice(
+                                      n['id'].toString(),
+                                      (n['title'] ?? '').toString(),
+                                    ),
                                   ),
                               ],
                             ),
                             const SizedBox(height: 6),
                             Text(
                               (n['message'] ?? '').toString(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 height: 1.4,
-                                color: PulseColors.onSurface,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -485,16 +509,16 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                               children: [
                                 Text(
                                   'By ${(n['created_by_name'] ?? 'Head of Department').toString()}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: PulseColors.onSurfaceVariant,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                                 Text(
                                   _formatDate(n['created_at']),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: PulseColors.onSurfaceVariant,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],

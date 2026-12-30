@@ -31,6 +31,7 @@ import { StudentBulkImportModal } from './onboarding/StudentBulkImportModal';
 import { HodPeopleManagementView } from './onboarding/HodPeopleManagementView';
 import { InstitutionalReportExportModal } from './analytics/InstitutionalReportExportModal';
 import { StudentAttendanceModal } from './analytics/StudentAttendanceModal';
+import { HodAnalyticsCharts } from './analytics/HodAnalyticsCharts';
 import { SupervisorFiveCheckPanel } from './attendance/SupervisorFiveCheckPanel';
 import { ProfileSettingsView } from './profile/ProfileSettingsView';
 import { NoticeBoardView } from './notices/NoticeBoardView';
@@ -97,6 +98,41 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
     }
   }, [departmentCode, currentUser, departmentStudents]);
 
+  const liveAttendanceStats = useMemo(() => {
+    try {
+      const allSessions = internshipRepository.getAllAttendanceSessions(currentUser);
+      const deptNorm = departmentCode.trim().toUpperCase();
+      const isInstitutionWide = deptNorm === 'ADMIN' || deptNorm === 'ALL';
+      const studentIds = new Set(departmentStudents.map((s) => s.studentId));
+      const scoped = isInstitutionWide
+        ? allSessions
+        : allSessions.filter((s) => studentIds.has(s.studentId));
+      const verifiedSessions = scoped.length;
+      const presentCount = scoped.filter(
+        (s) => s.status === 'present' || s.status === 'late'
+      ).length;
+      const attendanceRate =
+        verifiedSessions > 0
+          ? Math.round((presentCount / verifiedSessions) * 100)
+          : departmentAnalytics?.attendanceRate ?? 0;
+      const breaches = scoped.filter(
+        (s) => s.geofenceStatus === 'out_of_bounds' || s.geofenceStatus === 'spoof_detected'
+      ).length;
+      const geofenceRate =
+        verifiedSessions > 0
+          ? Math.round(((verifiedSessions - breaches) / verifiedSessions) * 100)
+          : departmentAnalytics?.verificationRate ?? 0;
+      return { verifiedSessions, attendanceRate, breaches, geofenceRate };
+    } catch {
+      return {
+        verifiedSessions: 0,
+        attendanceRate: departmentAnalytics?.attendanceRate ?? 0,
+        breaches: 0,
+        geofenceRate: departmentAnalytics?.verificationRate ?? 0,
+      };
+    }
+  }, [currentUser, departmentCode, departmentStudents, departmentAnalytics]);
+
   // High level department statistics
   const stats = useMemo(() => {
     void permissionVersion;
@@ -136,7 +172,8 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
           return false;
         }
       } else if (selectedMentorFilter !== 'All Mentors') {
-        if (s.mentor !== selectedMentorFilter && s.mentorId !== selectedMentorFilter) {
+        const needle = selectedMentorFilter.toLowerCase();
+        if (s.mentor.toLowerCase() !== needle && s.mentorId !== selectedMentorFilter) {
           return false;
         }
       }
@@ -399,10 +436,14 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
             </div>
             <div className="bg-white p-5 rounded-xl border border-neutral-200/80 shadow-xs">
               <span className="text-xs font-medium text-neutral-500 block">Attendance Rate</span>
-              <div className="text-2xl font-bold text-neutral-800 mt-1">
-                {departmentAnalytics ? `${departmentAnalytics.attendanceRate}%` : '0%'}
+              <div className="text-2xl font-bold text-neutral-800 mt-1 tabular-nums">
+                {liveAttendanceStats.verifiedSessions > 0 ? `${liveAttendanceStats.attendanceRate}%` : '—'}
               </div>
-              <p className="text-xs text-neutral-400 mt-1">Verified compliance</p>
+              <p className="text-xs text-neutral-400 mt-1">
+                {liveAttendanceStats.verifiedSessions > 0
+                  ? `${liveAttendanceStats.verifiedSessions} verified sessions`
+                  : 'No sessions recorded yet'}
+              </p>
             </div>
           </div>
 
@@ -524,30 +565,51 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
             </div>
           </div>
 
+          {/* Visual Analytics Charts (Live Data) */}
+          <HodAnalyticsCharts
+            students={departmentStudents}
+            mentors={departmentMentors}
+            attendanceRate={liveAttendanceStats.attendanceRate}
+            geofenceComplianceRate={liveAttendanceStats.geofenceRate}
+          />
+
           {/* Attendance & Compliance Overview */}
-          <div className="bg-white rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
-            <div>
-              <h4 className="font-semibold text-xs text-neutral-800">
+          <div className="bg-white rounded-2xl p-5 border border-neutral-200/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="font-semibold text-sm text-neutral-900">
                 Attendance & Geofence Compliance
               </h4>
+              <span className="text-[11px] text-neutral-400">
+                {liveAttendanceStats.verifiedSessions === 0
+                  ? 'No sessions recorded yet'
+                  : `${liveAttendanceStats.verifiedSessions} recorded`}
+              </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3 bg-neutral-50/70 border border-neutral-200/80 rounded-lg">
+              <div className="p-3.5 bg-neutral-50/70 border border-neutral-200/80 rounded-xl">
                 <span className="text-xs text-neutral-500">Geofence Compliance</span>
-                <p className="text-lg font-bold text-neutral-900 mt-1">100%</p>
+                <p className="text-lg font-bold text-neutral-900 mt-1 tabular-nums">
+                  {liveAttendanceStats.verifiedSessions > 0 ? `${liveAttendanceStats.geofenceRate}%` : '—'}
+                </p>
               </div>
-              <div className="p-3 bg-neutral-50/70 border border-neutral-200/80 rounded-lg">
+              <div className="p-3.5 bg-neutral-50/70 border border-neutral-200/80 rounded-xl">
                 <span className="text-xs text-neutral-500">Attendance Rate</span>
-                <p className="text-lg font-bold text-neutral-900 mt-1">{departmentAnalytics ? `${departmentAnalytics.attendanceRate}%` : '100%'}</p>
+                <p className="text-lg font-bold text-neutral-900 mt-1 tabular-nums">
+                  {liveAttendanceStats.verifiedSessions > 0 ? `${liveAttendanceStats.attendanceRate}%` : '—'}
+                </p>
               </div>
-              <div className="p-3 bg-neutral-50/70 border border-neutral-200/80 rounded-lg">
+              <div className="p-3.5 bg-neutral-50/70 border border-neutral-200/80 rounded-xl">
                 <span className="text-xs text-neutral-500">Verified Sessions</span>
-                <p className="text-lg font-bold text-neutral-900 mt-1">{stats.totalStudents * 8}</p>
+                <p className="text-lg font-bold text-neutral-900 mt-1 tabular-nums">
+                  {liveAttendanceStats.verifiedSessions}
+                </p>
               </div>
-              <div className="p-3 bg-neutral-50/70 border border-neutral-200/80 rounded-lg">
+              <div className="p-3.5 bg-neutral-50/70 border border-neutral-200/80 rounded-xl">
                 <span className="text-xs text-neutral-500">Perimeter Breaches</span>
-                <p className="text-lg font-bold text-neutral-900 mt-1">0</p>
+                <p className="text-lg font-bold text-neutral-900 mt-1 tabular-nums">
+                  {liveAttendanceStats.breaches}
+                </p>
               </div>
             </div>
           </div>
@@ -654,7 +716,7 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
                     ))}
                   </select>
 
-                  {(filterYear !== 'All Years' || selectedMentorFilter !== 'All Mentors' || searchQuery || drillDownMentor) && (
+                  {(filterYear !== 'All Years' || filterStatus !== 'All Status' || filterAttendance !== 'All' || selectedMentorFilter !== 'All Mentors' || searchQuery || drillDownMentor) && (
                     <button
                       onClick={() => {
                         setFilterYear('All Years');

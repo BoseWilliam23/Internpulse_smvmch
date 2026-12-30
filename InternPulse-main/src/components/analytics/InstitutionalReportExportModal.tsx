@@ -75,6 +75,11 @@ export const InstitutionalReportExportModal: React.FC<InstitutionalReportExportM
   if (!isOpen) return null;
 
   const handleDownload = async () => {
+    if (startDate && endDate && startDate > endDate) {
+      setExportError('Start date cannot be after end date.');
+      setExportSuccess(null);
+      return;
+    }
     setIsExporting(true);
     setExportError(null);
     setExportSuccess(null);

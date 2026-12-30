@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/auth/supabase_auth_service.dart';
@@ -302,9 +302,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
     final filtered = _filteredStudents;
 
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -318,7 +318,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style:
-                  TextStyle(fontSize: 11, color: PulseColors.onSurfaceVariant),
+                  TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -433,12 +433,12 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
             ],
 
             // Top Statistics Grid (Total, On Track, Delayed, Blocked, Inactive, Completed)
-            const Text(
+            Text(
               'Cohort Overview & Real-Time Statistics',
               style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: PulseColors.onSurface),
+                  color: Theme.of(context).colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             LayoutBuilder(
@@ -517,9 +517,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: PulseColors.surfaceContainerLowest,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: PulseColors.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -527,14 +527,14 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'STUDENTS BY DEPARTMENT',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
-                            color: PulseColors.onSurfaceVariant,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -553,11 +553,11 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                     runSpacing: 8,
                     children: _departments.isEmpty
                         ? [
-                            const Text(
+                            Text(
                               'No departments configured yet',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: PulseColors.onSurfaceVariant,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             )
                           ]
@@ -576,12 +576,12 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? PulseColors.primary
-                                      : PulseColors.surfaceContainerLow,
+                                      : Theme.of(context).colorScheme.surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isSelected
                                         ? PulseColors.primary
-                                        : PulseColors.outlineVariant,
+                                        : Theme.of(context).colorScheme.outlineVariant,
                                   ),
                                 ),
                                 child: Text(
@@ -591,7 +591,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                                     fontWeight: FontWeight.w600,
                                     color: isSelected
                                         ? Colors.white
-                                        : PulseColors.onSurface,
+                                        : Theme.of(context).colorScheme.onSurface,
                                   ),
                                 ),
                               ),
@@ -608,20 +608,20 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: PulseColors.surfaceContainerLowest,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: PulseColors.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'STUDENTS BY ACADEMIC YEAR',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
-                      color: PulseColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -653,17 +653,17 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Assigned Students',
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: PulseColors.onSurface),
+                          color: Theme.of(context).colorScheme.onSurface),
                     ),
                     Text(
                       'Showing ${filtered.length} of ${_allStudents.length} students',
-                      style: const TextStyle(
-                          fontSize: 12, color: PulseColors.onSurfaceVariant),
+                      style: TextStyle(
+                          fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -696,9 +696,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: PulseColors.surfaceContainerLowest,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: PulseColors.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -828,9 +828,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                 padding: const EdgeInsets.all(32),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLowest,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Column(
                   children: [
@@ -874,9 +874,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                   return Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: PulseColors.surfaceContainerLowest,
+                      color: Theme.of(context).colorScheme.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: PulseColors.outlineVariant),
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.02),
@@ -919,8 +919,8 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     '${student['studentId']} â€¢ ${student['year']} â€¢ ${student['deptName']}',
-                                    style: const TextStyle(
-                                        color: PulseColors.onSurfaceVariant,
+                                    style: TextStyle(
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         fontSize: 12),
                                   ),
                                 ],
@@ -933,7 +933,7 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: PulseColors.surfaceContainerLow,
+                            color: Theme.of(context).colorScheme.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Column(
@@ -975,9 +975,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                           children: [
                             Text(
                               'Company: ${student['company']} â€¢ Last activity: ${student['lastActivity']}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 11,
-                                  color: PulseColors.onSurfaceVariant),
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ),
                             TextButton.icon(
                               onPressed: () =>
@@ -1013,19 +1013,19 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
           decoration: BoxDecoration(
             color: isSelected
                 ? PulseColors.primary
-                : PulseColors.surfaceContainerLow,
+                : Theme.of(context).colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
                 color: isSelected
                     ? PulseColors.primary
-                    : PulseColors.outlineVariant),
+                    : Theme.of(context).colorScheme.outlineVariant),
           ),
           child: Text(
             year,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : PulseColors.onSurface,
+              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -1040,7 +1040,7 @@ class MentorStudentMonitoringScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Student Monitoring Details')),
       body: const SingleChildScrollView(
         padding: EdgeInsets.all(20),
@@ -1059,7 +1059,7 @@ class MentorAtRiskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('At-Risk Interns (SMVMCH)')),
       body: const SingleChildScrollView(
         padding: EdgeInsets.all(20),
@@ -1078,7 +1078,7 @@ class MentorActivityScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Live Activity Stream')),
       body: const SingleChildScrollView(
         padding: EdgeInsets.all(20),

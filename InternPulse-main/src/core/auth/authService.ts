@@ -954,18 +954,15 @@ class ProductionSupabaseAuthService implements IAuthService {
         return { success: true };
       }
 
-      // Fallback when browser holds a pre-HMR NeonClient singleton
-      const token =
-        typeof (client as any).getAccessToken === 'function'
-          ? (client as any).getAccessToken()
-          : (() => {
-              try {
-                const raw = localStorage.getItem('internpulse_neon_session_v1');
-                return raw ? JSON.parse(raw)?.access_token ?? null : null;
-              } catch {
-                return null;
-              }
-            })();
+      // Call backend PATCH /api/auth/admin/user with active Supabase session token
+      let token: string | null = null;
+      if (typeof client.auth?.getSession === 'function') {
+        const { data: sessionData } = await client.auth.getSession();
+        token = sessionData?.session?.access_token ?? null;
+      }
+      if (!token && typeof (client as any).getAccessToken === 'function') {
+        token = (client as any).getAccessToken();
+      }
       const res = await fetch('/api/auth/admin/user', {
         method: 'PATCH',
         headers: {

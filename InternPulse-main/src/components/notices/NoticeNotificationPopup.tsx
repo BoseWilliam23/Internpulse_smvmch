@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Megaphone, X, ArrowRight, BellRing } from 'lucide-react';
 import { AuthUser } from '../../core/auth/authUser';
 import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
@@ -217,7 +217,7 @@ export const NoticeNotificationPopup: React.FC<NoticeNotificationPopupProps> = (
               </div>
               <div className="text-[10px] text-neutral-500 truncate">
                 From {activeNotice.created_by_name}
-                {unseenNotices.length > 1 ? ` â€¢ +${unseenNotices.length - 1} more` : ''}
+                {unseenNotices.length > 1 ? ` • +${unseenNotices.length - 1} more` : ''}
               </div>
             </div>
           </div>

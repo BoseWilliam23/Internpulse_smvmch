@@ -18,7 +18,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     if (internship == null) {
       return Scaffold(
-        backgroundColor: PulseColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: const Text('Internship Placement Details'),
           leading: IconButton(
@@ -26,14 +26,14 @@ class StudentInternshipDetailScreen extends StatelessWidget {
             onPressed: () => context.pop(),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
               'No internship placement assigned yet. Your HOD or mentor will assign your placement.',
               textAlign: TextAlign.center,
               style:
-                  TextStyle(fontSize: 14, color: PulseColors.onSurfaceVariant),
+                  TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
         ),
@@ -43,7 +43,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
     final assignment = internship!;
 
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Internship Placement Details'),
         leading: IconButton(
@@ -60,9 +60,9 @@ class StudentInternshipDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: PulseColors.surfaceContainerLowest,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: PulseColors.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,10 +90,10 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                           children: [
                             Text(
                               assignment.companyName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: PulseColors.onSurface,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -116,7 +116,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                     assignment.description,
                     style: TextStyle(
                       fontSize: 13,
-                      color: PulseColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       height: 1.4,
                     ),
                   ),
@@ -130,9 +130,9 @@ class StudentInternshipDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: PulseColors.surfaceContainerLowest,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: PulseColors.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,12 +142,12 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                       Icon(Icons.location_on_rounded,
                           color: PulseColors.primary, size: 22),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Approved Geofence Facility',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: PulseColors.onSurface,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const Spacer(),
@@ -182,10 +182,10 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   Text(
                     assignment.locationName ?? 'Official Host Facility',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: PulseColors.onSurface,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -194,7 +194,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                         'Designated Placement Address',
                     style: TextStyle(
                       fontSize: 13,
-                      color: PulseColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       height: 1.3,
                     ),
                   ),
@@ -203,14 +203,15 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: PulseColors.background,
+                      color: Theme.of(context).scaffoldBackgroundColor,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: PulseColors.outlineVariant),
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _buildInfoColumn(
+                          context,
                           label: 'PostGIS Latitude',
                           value: assignment.latitude != null
                               ? assignment.latitude!.toStringAsFixed(4)
@@ -218,6 +219,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                           icon: Icons.my_location_rounded,
                         ),
                         _buildInfoColumn(
+                          context,
                           label: 'PostGIS Longitude',
                           value: assignment.longitude != null
                               ? assignment.longitude!.toStringAsFixed(4)
@@ -225,6 +227,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                           icon: Icons.explore_outlined,
                         ),
                         _buildInfoColumn(
+                          context,
                           label: 'Geofence Radius',
                           value:
                               '${assignment.geofenceRadiusMeters?.toInt() ?? 200} m',
@@ -244,9 +247,9 @@ class StudentInternshipDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: PulseColors.surfaceContainerLowest,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: PulseColors.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,12 +259,12 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                       Icon(Icons.schedule_rounded,
                           color: PulseColors.warning, size: 22),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Monitoring Schedule & Hours',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: PulseColors.onSurface,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -271,6 +274,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildDetailTile(
+                          context,
                           title: 'Work Hours Window',
                           value:
                               '${assignment.monitoringStartTime ?? "09:00"} - ${assignment.monitoringEndTime ?? "18:00"}',
@@ -281,6 +285,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDetailTile(
+                          context,
                           title: 'Daily Required Hours',
                           value:
                               '${assignment.requiredDailyHours ?? 8.0} hrs/day',
@@ -300,9 +305,9 @@ class StudentInternshipDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: PulseColors.surfaceContainerLowest,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: PulseColors.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,12 +317,12 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                       Icon(Icons.date_range_rounded,
                           color: PulseColors.secondary, size: 22),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Placement Duration & Governance',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: PulseColors.onSurface,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -327,6 +332,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildDetailTile(
+                          context,
                           title: 'Start Date',
                           value:
                               '${assignment.startDate.day}/${assignment.startDate.month}/${assignment.startDate.year}',
@@ -337,6 +343,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDetailTile(
+                          context,
                           title: 'End Date',
                           value:
                               '${assignment.endDate.day}/${assignment.endDate.month}/${assignment.endDate.year}',
@@ -348,6 +355,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _buildDetailTile(
+                    context,
                     title: 'Assigned Faculty Guide',
                     value: assignment.assignedBy ?? 'HOD / Faculty Mentor',
                     subtitle:
@@ -394,7 +402,8 @@ class StudentInternshipDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoColumn({
+  Widget _buildInfoColumn(
+    BuildContext context, {
     required String label,
     required String value,
     required IconData icon,
@@ -405,14 +414,14 @@ class StudentInternshipDetailScreen extends StatelessWidget {
         Icon(icon,
             size: 18,
             color:
-                highlight ? PulseColors.primary : PulseColors.onSurfaceVariant),
+                highlight ? PulseColors.primary : Theme.of(context).colorScheme.onSurfaceVariant),
         const SizedBox(height: 4),
         Text(
           value,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: highlight ? PulseColors.primary : PulseColors.onSurface,
+            color: highlight ? PulseColors.primary : Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 2),
@@ -420,14 +429,15 @@ class StudentInternshipDetailScreen extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 11,
-            color: PulseColors.onSurfaceVariant,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDetailTile({
+  Widget _buildDetailTile(
+    BuildContext context, {
     required String title,
     required String value,
     required String subtitle,
@@ -436,9 +446,9 @@ class StudentInternshipDetailScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: PulseColors.background,
+        color: Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,16 +463,16 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 11,
-                    color: PulseColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: PulseColors.onSurface,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -470,7 +480,7 @@ class StudentInternshipDetailScreen extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     fontSize: 11,
-                    color: PulseColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

@@ -348,7 +348,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-              'Account: $_email â€¢ $_dept${_registerOrMentorId.isNotEmpty ? ' â€¢ $_registerOrMentorId' : ''}',
+              'Account: $_email • $_dept${_registerOrMentorId.isNotEmpty ? ' • $_registerOrMentorId' : ''}',
               style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 12),
           TextField(

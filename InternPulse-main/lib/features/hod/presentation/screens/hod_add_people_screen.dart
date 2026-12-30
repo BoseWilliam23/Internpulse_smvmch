@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../../core/auth/supabase_auth_service.dart';
 import '../../../../core/constants/academic_constants.dart';
 import '../../../../core/constants/status_constants.dart';
@@ -451,7 +451,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Add Mentor & Student',
@@ -490,9 +490,9 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLowest,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -546,7 +546,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
                         ),
                       ),
                       validator: (v) {
-                        if (_editingStudentId != null &&
+                        if (_editingMentorId != null &&
                             (v == null || v.isEmpty)) {
                           return null;
                         }
@@ -640,7 +640,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
                       margin: const EdgeInsets.only(bottom: 8),
                       child: ListTile(
                         title: Text('${m['name']}'),
-                        subtitle: Text('${m['email']} â€¢ ${m['id']}'),
+                        subtitle: Text('${m['email']} • ${m['id']}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -677,9 +677,9 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLowest,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -747,7 +747,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
                         ),
                       ),
                       validator: (v) {
-                        if (_editingStudentId != null &&
+                        if (_editingMentorId != null &&
                             (v == null || v.isEmpty)) {
                           return null;
                         }
@@ -977,7 +977,7 @@ class _HodAddPeopleScreenState extends State<HodAddPeopleScreen>
                       child: ListTile(
                         title: Text('${s['name']} (${s['studentId']})'),
                         subtitle: Text(
-                            '${s['deptCode']} â€¢ ${s['year']}${((s['batchName'] as String?) ?? '').isNotEmpty ? ' â€¢ Batch: ${s['batchName']}' : ''} â€¢ Mentor: ${s['mentor']}'),
+                            '${s['deptCode']} • ${s['year']}${((s['batchName'] as String?) ?? '').isNotEmpty ? ' • Batch: ${s['batchName']}' : ''} • Mentor: ${s['mentor']}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

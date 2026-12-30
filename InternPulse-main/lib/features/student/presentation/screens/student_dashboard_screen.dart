@@ -160,7 +160,7 @@ class _StudentDashboardScreenState
     final dashboardAsync = ref.watch(studentDashboardProvider);
 
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Student Dashboard'),
         actions: [
@@ -253,7 +253,7 @@ class _StudentDashboardScreenState
       ),
       body: dashboardAsync.when(
         // 1. LOADING STATE
-        loading: () => const Center(
+        loading: () => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -262,7 +262,7 @@ class _StudentDashboardScreenState
               Text(
                 'Connecting to SMVMCH Supabase backend...',
                 style: TextStyle(
-                    fontSize: 13, color: PulseColors.onSurfaceVariant),
+                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -285,19 +285,19 @@ class _StudentDashboardScreenState
                       size: 36, color: PulseColors.error),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Unable to Load Dashboard',
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: PulseColors.onSurface),
+                      color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   error.toString().replaceFirst('Exception: ', ''),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 13, color: PulseColors.onSurfaceVariant),
+                  style: TextStyle(
+                      fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
@@ -430,10 +430,10 @@ class _StudentDashboardScreenState
                   permDenied
                       ? 'Location Permission Required'
                       : 'Device GPS is Turned Off',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: PulseColors.onSurface),
+                      color: Theme.of(context).colorScheme.onSurface),
                 ),
               ),
             ],
@@ -443,8 +443,8 @@ class _StudentDashboardScreenState
             permDenied
                 ? 'Grant location access so InternPulse can verify your geofence attendance on this phone.'
                 : 'Turn on device GPS/Location services to complete geofence attendance checks.',
-            style: const TextStyle(
-                fontSize: 12, color: PulseColors.onSurfaceVariant),
+            style: TextStyle(
+                fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -476,9 +476,9 @@ class _StudentDashboardScreenState
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
@@ -503,10 +503,10 @@ class _StudentDashboardScreenState
                   data.profile.displayName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: PulseColors.onSurface,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -516,7 +516,7 @@ class _StudentDashboardScreenState
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: PulseColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -543,9 +543,9 @@ class _StudentDashboardScreenState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,17 +568,17 @@ class _StudentDashboardScreenState
                   children: [
                     Text(
                       assignment.companyName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: PulseColors.onSurface,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Text(
                       '${assignment.role} â€¢ $locationName',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: PulseColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -604,7 +604,7 @@ class _StudentDashboardScreenState
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: PulseColors.outlineVariant),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -617,10 +617,10 @@ class _StudentDashboardScreenState
                     Expanded(
                       child: Text(
                         '$radius m Geofence Radius',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: PulseColors.onSurface,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -636,10 +636,10 @@ class _StudentDashboardScreenState
                     Expanded(
                       child: Text(
                         scheduleText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: PulseColors.onSurface,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -673,9 +673,9 @@ class _StudentDashboardScreenState
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         children: [
@@ -689,18 +689,18 @@ class _StudentDashboardScreenState
                 color: PulseColors.warning, size: 28),
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'No Active Internship Placement',
             style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: PulseColors.onSurface),
+                color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Your department HOD and faculty mentor will assign your approved host organization and geofence coordinates.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: PulseColors.onSurfaceVariant),
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -770,15 +770,15 @@ class _StudentDashboardScreenState
           label == 'MISSED') {
         return PulseColors.warning;
       }
-      return PulseColors.onSurfaceVariant;
+      return Theme.of(context).colorScheme.onSurfaceVariant;
     }
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -814,10 +814,10 @@ class _StudentDashboardScreenState
                           : isActive
                               ? 'Internship Session â€¢ ACTIVE'
                               : 'Internship Session (${radius}m Geofence)',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: PulseColors.onSurface),
+                          color: Theme.of(context).colorScheme.onSurface),
                     ),
                     Text(
                       isCompleted
@@ -825,8 +825,8 @@ class _StudentDashboardScreenState
                           : isActive
                               ? 'Started at ${formatTime(startedAtRaw)} â€¢ 3 random checks managed by server'
                               : 'Start your session inside the SMVMCH geofence to schedule 3 random checks',
-                      style: const TextStyle(
-                          fontSize: 11, color: PulseColors.onSurfaceVariant),
+                      style: TextStyle(
+                          fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -842,14 +842,14 @@ class _StudentDashboardScreenState
           ),
           if (checks.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: PulseColors.outlineVariant),
+            Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               '3 Random Geofence Checks',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: PulseColors.onSurface,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 8),
@@ -877,26 +877,26 @@ class _StudentDashboardScreenState
                         children: [
                           Text(
                             'Check #$idx of 3',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: PulseColors.onSurface,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           if (chk['completed_at'] != null)
                             Text(
                               'Recorded $completedAt${dist != null ? ' â€¢ ${dist}m' : ''}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
-                                color: PulseColors.onSurfaceVariant,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             )
                           else if (chk['status'] == 'SCHEDULED')
-                            const Text(
+                            Text(
                               'Verification time kept private by server',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: PulseColors.onSurfaceVariant,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                         ],

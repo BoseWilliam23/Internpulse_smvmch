@@ -7,24 +7,27 @@ class StudentTasksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Internship Tasks')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _buildTaskItem(
+              context,
               'API Gateway Integration',
               'Implement OAuth2 proxy routes',
               'Due in 2 days',
               0.8,
               'In Progress'),
           _buildTaskItem(
+              context,
               'Database Schema Migration',
               'Migrate user and assignment tables',
               'Due in 5 days',
               0.3,
               'In Progress'),
           _buildTaskItem(
+              context,
               'Unit Testing Suite',
               'Write unit tests for authentication repository',
               'Completed',
@@ -36,14 +39,15 @@ class StudentTasksScreen extends StatelessWidget {
   }
 
   Widget _buildTaskItem(
+      BuildContext context,
       String title, String desc, String due, double progress, String status) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: PulseColors.surfaceContainerLowest,
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: PulseColors.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,16 +81,16 @@ class StudentTasksScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(desc,
-              style: const TextStyle(
-                  color: PulseColors.onSurfaceVariant, fontSize: 13)),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
           const SizedBox(height: 12),
           LinearProgressIndicator(
               value: progress,
-              backgroundColor: PulseColors.surfaceContainerHigh),
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh),
           const SizedBox(height: 8),
           Text(due,
-              style: const TextStyle(
-                  fontSize: 12, color: PulseColors.onSurfaceVariant)),
+              style: TextStyle(
+                  fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
       ),
     );
@@ -99,7 +103,7 @@ class StudentUpdateProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PulseColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Update Progress')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -111,10 +115,10 @@ class StudentUpdateProgressScreen extends StatelessWidget {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Your faculty mentor will receive this update in real-time.',
               style:
-                  TextStyle(color: PulseColors.onSurfaceVariant, fontSize: 13),
+                  TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
             ),
             const SizedBox(height: 20),
             const TextField(

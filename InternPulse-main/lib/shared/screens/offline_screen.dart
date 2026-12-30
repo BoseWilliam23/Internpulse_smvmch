@@ -35,7 +35,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: PulseColors.background,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -45,9 +45,9 @@ class _OfflineScreenState extends State<OfflineScreen> {
               child: Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: PulseColors.surfaceContainerLowest,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: PulseColors.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -56,9 +56,9 @@ class _OfflineScreenState extends State<OfflineScreen> {
                       width: 68,
                       height: 68,
                       decoration: BoxDecoration(
-                        color: PulseColors.surfaceContainerLow,
+                        color: Theme.of(context).colorScheme.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: PulseColors.outlineVariant),
+                        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                       ),
                       child: const Icon(
                         Icons.wifi_off_rounded,
@@ -67,23 +67,23 @@ class _OfflineScreenState extends State<OfflineScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       "You're Offline",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: PulseColors.onSurface,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'No internet connection detected. Please check your Wi-Fi or mobile data to reconnect to InternPulse — SMVMCH.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
-                        color: PulseColors.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     if (_stillOffline) ...[
@@ -102,13 +102,13 @@ class _OfflineScreenState extends State<OfflineScreen> {
                             color: PulseColors.warning.withValues(alpha: 0.5),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Still offline. Please enable internet access and try again.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: PulseColors.onSurface,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -142,13 +142,13 @@ class _OfflineScreenState extends State<OfflineScreen> {
                     const SizedBox(height: 16),
                     const Divider(height: 1),
                     const SizedBox(height: 12),
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.verified_user_outlined,
                           size: 14,
-                          color: PulseColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         SizedBox(width: 6),
                         Flexible(
@@ -157,7 +157,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 11,
-                              color: PulseColors.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),

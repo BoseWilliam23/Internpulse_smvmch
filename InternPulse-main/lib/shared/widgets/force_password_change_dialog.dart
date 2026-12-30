@@ -80,8 +80,8 @@ class _ForcePasswordChangeDialogState extends State<ForcePasswordChangeDialog> {
               children: [
                 Text(
                   'Account (${widget.email}) signed in with temporary credentials. Set a private permanent password (minimum 8 characters, letters and numbers) to continue.',
-                  style: const TextStyle(
-                      fontSize: 12, color: PulseColors.onSurfaceVariant),
+                  style: TextStyle(
+                      fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 14),
                 if (_error != null) ...[
