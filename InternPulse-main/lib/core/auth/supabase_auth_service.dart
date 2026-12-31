@@ -107,17 +107,36 @@ class SupabaseAuthService {
       String targetEmail = query;
 
       if (!query.contains('@')) {
+        String? resolvedEmail;
         try {
           final resolved = await c.rpc(
             'resolve_login_email',
             params: {'p_identifier': query},
           );
           if (resolved is String && resolved.contains('@')) {
-            targetEmail = resolved.trim();
+            resolvedEmail = resolved.trim().toLowerCase();
           }
         } catch (e) {
-          debugPrint('[SupabaseAuthService] ID to email lookup note: $e');
+          debugPrint('[SupabaseAuthService] ID to email RPC note: $e');
         }
+        if (resolvedEmail == null) {
+          try {
+            final row = await c
+                .from('students')
+                .select('email')
+                .or('student_id.ilike.$query,register_number.ilike.$query')
+                .limit(1)
+                .maybeSingle();
+            if (row != null &&
+                row['email'] is String &&
+                (row['email'] as String).contains('@')) {
+              resolvedEmail = (row['email'] as String).trim().toLowerCase();
+            }
+          } catch (_) {}
+        }
+        targetEmail = resolvedEmail ?? '${query.toLowerCase()}@smvmch.ac.in';
+      } else {
+        targetEmail = query.toLowerCase();
       }
 
       final AuthResponse res = await c.auth.signInWithPassword(
@@ -169,6 +188,57 @@ class SupabaseAuthService {
     } catch (e) {
       debugPrint(
           '[SupabaseAuthService] Error fetching authoritative profile: $e');
+    }
+
+    // Fallback 1: check `students` table when `profiles` row is missing
+    try {
+      final studentRow = await c
+          .from('students')
+          .select()
+          .or('profile_id.eq.$userId,email.ilike.$email')
+          .limit(1)
+          .maybeSingle();
+      if (studentRow != null) {
+        _cachedProfile = UserModel.fromMap({
+          ...studentRow,
+          'role': 'student',
+          'email': studentRow['email'] ?? email,
+          'full_name': studentRow['name'] ??
+              studentRow['student_name'] ??
+              email.split('@').first,
+          'student_id':
+              studentRow['student_id'] ?? studentRow['register_number'],
+          'is_active': (studentRow['account_status'] ?? 'active') == 'active',
+        }, userId);
+        return _cachedProfile;
+      }
+    } catch (e) {
+      debugPrint('[SupabaseAuthService] Fallback students lookup note: $e');
+    }
+
+    // Fallback 2: construct from authenticated Supabase Auth user metadata
+    final authUser = c.auth.currentUser;
+    if (authUser != null && authUser.id == userId) {
+      final meta = authUser.userMetadata ?? {};
+      final appMeta = authUser.appMetadata;
+      final roleVal = (meta['role'] ?? appMeta['role'] ?? 'student').toString();
+      _cachedProfile = UserModel.fromMap({
+        'id': userId,
+        'email': authUser.email ?? email,
+        'role': roleVal,
+        'full_name': meta['full_name'] ??
+            meta['fullName'] ??
+            meta['name'] ??
+            email.split('@').first,
+        'department_code':
+            meta['department_code'] ?? meta['departmentCode'] ?? 'ALLIED',
+        'student_id': meta['student_id'] ?? meta['studentId'],
+        'mentor_id': meta['mentor_id'] ?? meta['mentorId'],
+        'must_change_password':
+            meta['mustChangePassword'] ?? meta['must_change_password'] ?? false,
+        'is_active': true,
+      }, userId);
+      return _cachedProfile;
     }
 
     return null;
