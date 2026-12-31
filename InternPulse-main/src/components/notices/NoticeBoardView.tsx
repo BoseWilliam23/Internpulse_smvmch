@@ -7,10 +7,19 @@ import {
   AlertCircle,
   CheckCircle2,
   Users,
+  Search,
+  X,
 } from 'lucide-react';
 import { AuthUser } from '../../core/auth/authUser';
 import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
 import { canonicalizeInstitutionId } from '../../data/initialData';
+import { internshipRepository } from '../../core/repository/internshipRepository';
+import {
+  encodeNoticeRecipients,
+  isNoticeVisibleToUser,
+  NoticeRecipientTarget,
+  parseNoticeRecipients,
+} from '../../core/notices/noticeTargeting';
 
 export type NoticeAudience = 'all' | 'students' | 'mentors';
 export type NoticePriority = 'normal' | 'important' | 'urgent';
@@ -48,24 +57,47 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
-  const [audience, setAudience] = useState<NoticeAudience>('all');
+  const [audience, setAudience] = useState<NoticeAudience | 'specific'>('all');
   const [priority, setPriority] = useState<NoticePriority>('normal');
+  const [selectedRecipients, setSelectedRecipients] = useState<NoticeRecipientTarget[]>([]);
+  const [recipientSearch, setRecipientSearch] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const availableRecipients = React.useMemo<NoticeRecipientTarget[]>(() => {
+    if (!canManage) return [];
+    const deptCode = currentUser.departmentCode || currentUser.dept?.split(' ')[0] || 'ALLIED';
+    try {
+      const mentors = internshipRepository.getMentorsForHod(deptCode, currentUser).map((m) => ({
+        id: m.id,
+        label: `${m.name} (${m.id}) — Mentor`,
+        role: 'mentor' as const,
+        email: m.email,
+      }));
+      const students = internshipRepository.getStudentsForHod(deptCode, currentUser).map((s) => ({
+        id: s.studentId,
+        label: `${s.studentName} (${s.studentId}) — Student`,
+        role: 'student' as const,
+        email: s.email,
+      }));
+      return [...mentors, ...students];
+    } catch {
+      return [];
+    }
+  }, [canManage, currentUser]);
+
+  const filteredRecipients = React.useMemo(() => {
+    const q = recipientSearch.trim().toLowerCase();
+    if (!q) return availableRecipients;
+    return availableRecipients.filter(
+      (r) => r.label.toLowerCase().includes(q) || (r.email && r.email.toLowerCase().includes(q))
+    );
+  }, [availableRecipients, recipientSearch]);
 
   const filterForRole = useCallback(
     (items: NoticeRecord[]): NoticeRecord[] => {
-      if (canManage || currentUser.role === 'hod' || currentUser.role === 'admin') {
-        return items;
-      }
-      if (currentUser.role === 'student') {
-        return items.filter((n) => n.target_audience === 'all' || n.target_audience === 'students');
-      }
-      if (currentUser.role === 'mentor') {
-        return items.filter((n) => n.target_audience === 'all' || n.target_audience === 'mentors');
-      }
-      return items;
+      return items.filter((n) => isNoticeVisibleToUser(n, currentUser, canManage));
     },
-    [canManage, currentUser.role]
+    [canManage, currentUser]
   );
 
   const loadNotices = useCallback(async () => {
@@ -124,6 +156,24 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
       setFeedback({ type: 'error', text: 'Please enter both a notice title and message.' });
       return;
     }
+    if (audience === 'specific' && selectedRecipients.length === 0) {
+      setFeedback({ type: 'error', text: 'Please select at least one student or mentor.' });
+      return;
+    }
+
+    const dbAudience: NoticeAudience =
+      audience === 'specific'
+        ? selectedRecipients.every((r) => r.role === 'student')
+          ? 'students'
+          : selectedRecipients.every((r) => r.role === 'mentor')
+          ? 'mentors'
+          : 'all'
+        : audience;
+
+    const encodedMessage =
+      audience === 'specific'
+        ? encodeNoticeRecipients(cleanMsg, selectedRecipients)
+        : cleanMsg;
 
     setSubmitting(true);
     try {
@@ -139,8 +189,8 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
           institution_id: canonicalizeInstitutionId(currentUser.institutionId),
           department_code: deptCode,
           title: cleanTitle,
-          message: cleanMsg,
-          target_audience: audience,
+          message: encodedMessage,
+          target_audience: dbAudience,
           priority,
           ...(isUuid ? { created_by: currentUser.id } : {}),
           created_by_name: currentUser.name || 'Head of Department',
@@ -153,8 +203,8 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
         const localNotice: NoticeRecord = {
           id: `local-${Date.now()}`,
           title: cleanTitle,
-          message: cleanMsg,
-          target_audience: audience,
+          message: encodedMessage,
+          target_audience: dbAudience,
           priority,
           department_code: deptCode,
           created_by_name: currentUser.name || 'Head of Department',
@@ -172,6 +222,8 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
       setTitle('');
       setMessage('');
       setAudience('all');
+      setSelectedRecipients([]);
+      setRecipientSearch('');
       setPriority('normal');
       setFeedback({ type: 'success', text: 'Notice published successfully.' });
       await loadNotices();
@@ -264,12 +316,13 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
               </label>
               <select
                 value={audience}
-                onChange={(e) => setAudience(e.target.value as NoticeAudience)}
+                onChange={(e) => setAudience(e.target.value as NoticeAudience | 'specific')}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#3A4482]"
               >
                 <option value="all">Students &amp; Mentors</option>
                 <option value="students">Students Only</option>
                 <option value="mentors">Mentors Only</option>
+                <option value="specific">Specific Person(s)</option>
               </select>
             </div>
 
@@ -288,6 +341,88 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
               </select>
             </div>
           </div>
+
+          {audience === 'specific' && (
+            <div className="p-3 rounded-lg border border-neutral-200 bg-neutral-50/60 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-neutral-700">
+                  Select Recipients ({selectedRecipients.length} selected)
+                </span>
+                {selectedRecipients.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRecipients([])}
+                    className="text-[11px] font-medium text-neutral-500 hover:text-neutral-800"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+
+              {selectedRecipients.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedRecipients.map((r) => (
+                    <span
+                      key={r.id}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white border border-neutral-200 text-neutral-800"
+                    >
+                      <span>{r.label}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedRecipients((prev) => prev.filter((item) => item.id !== r.id))
+                        }
+                        className="text-neutral-400 hover:text-neutral-700"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-2.5" />
+                <input
+                  type="text"
+                  value={recipientSearch}
+                  onChange={(e) => setRecipientSearch(e.target.value)}
+                  placeholder="Search mentor or student by name or ID..."
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#3A4482]"
+                />
+              </div>
+
+              <div className="max-h-40 overflow-y-auto divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+                {filteredRecipients.length === 0 ? (
+                  <div className="p-3 text-center text-[11px] text-neutral-400">
+                    No matching mentors or students found.
+                  </div>
+                ) : (
+                  filteredRecipients.map((person) => {
+                    const checked = selectedRecipients.some((s) => s.id === person.id);
+                    return (
+                      <label
+                        key={person.id}
+                        className="flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => {
+                            setSelectedRecipients((prev) =>
+                              checked ? prev.filter((s) => s.id !== person.id) : [...prev, person]
+                            );
+                          }}
+                          className="rounded border-neutral-300 text-[#3A4482]"
+                        />
+                        <span className="text-neutral-800 truncate">{person.label}</span>
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-medium text-neutral-700 mb-1">
@@ -353,7 +488,9 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
           </div>
         ) : (
           <div className="space-y-3">
-            {notices.map((notice) => (
+            {notices.map((notice) => {
+              const { cleanMessage, recipientLabels } = parseNoticeRecipients(notice.message);
+              return (
               <div
                 key={notice.id}
                 className={`p-3.5 sm:p-4 rounded-xl border space-y-2 ${
@@ -383,12 +520,16 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
                       {canManage && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white text-neutral-600 border border-neutral-200 inline-flex items-center gap-1">
                           <Users className="w-2.5 h-2.5" />
-                          {AUDIENCE_LABELS[notice.target_audience] || notice.target_audience}
+                          {recipientLabels.length > 0
+                            ? `To: ${recipientLabels.slice(0, 2).join(', ')}${
+                                recipientLabels.length > 2 ? ` +${recipientLabels.length - 2} more` : ''
+                              }`
+                            : AUDIENCE_LABELS[notice.target_audience] || notice.target_audience}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-neutral-700 whitespace-pre-wrap leading-relaxed break-words">
-                      {notice.message}
+                      {cleanMessage}
                     </p>
                   </div>
 
@@ -416,7 +557,8 @@ export const NoticeBoardView: React.FC<NoticeBoardViewProps> = ({
                   </span>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

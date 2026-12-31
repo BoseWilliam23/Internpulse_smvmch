@@ -317,8 +317,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
               'Sri Manakula Vinayagar Medical College & Hospital',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style:
-                  TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -519,7 +520,8 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -534,7 +536,8 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -557,7 +560,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                               'No departments configured yet',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             )
                           ]
@@ -576,12 +581,16 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? PulseColors.primary
-                                      : Theme.of(context).colorScheme.surfaceContainerLow,
+                                      : Theme.of(context)
+                                          .colorScheme
+                                          .surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isSelected
                                         ? PulseColors.primary
-                                        : Theme.of(context).colorScheme.outlineVariant,
+                                        : Theme.of(context)
+                                            .colorScheme
+                                            .outlineVariant,
                                   ),
                                 ),
                                 child: Text(
@@ -591,7 +600,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                                     fontWeight: FontWeight.w600,
                                     color: isSelected
                                         ? Colors.white
-                                        : Theme.of(context).colorScheme.onSurface,
+                                        : Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
                                   ),
                                 ),
                               ),
@@ -610,7 +621,8 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -663,7 +675,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                     Text(
                       'Showing ${filtered.length} of ${_allStudents.length} students',
                       style: TextStyle(
-                          fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          fontSize: 12,
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -698,7 +712,8 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -830,7 +845,8 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: Column(
                   children: [
@@ -874,9 +890,11 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                   return Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                      border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.02),
@@ -920,7 +938,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                                   Text(
                                     '${student['studentId']} â€¢ ${student['year']} â€¢ ${student['deptName']}',
                                     style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
                                         fontSize: 12),
                                   ),
                                 ],
@@ -933,7 +953,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surfaceContainerLow,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerLow,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Column(
@@ -977,7 +999,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
                               'Company: ${student['company']} â€¢ Last activity: ${student['lastActivity']}',
                               style: TextStyle(
                                   fontSize: 11,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant),
                             ),
                             TextButton.icon(
                               onPressed: () =>
@@ -1025,7 +1049,9 @@ class _MentorDashboardScreenState extends State<MentorDashboardScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
+              color: isSelected
+                  ? Colors.white
+                  : Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),

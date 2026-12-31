@@ -560,7 +560,7 @@ export const SupervisorFiveCheckPanel: React.FC<SupervisorFiveCheckPanelProps> =
                       <button
                         type="button"
                         onClick={() => openHodCheckModal(row.studentId)}
-                        className="px-2.5 py-1 rounded-lg border border-[#3A4482]/30 bg-[#3A4482]/5 hover:bg-[#3A4482]/10 text-[#3A4482] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                        className="px-2.5 py-1 rounded-lg border border-[#3A4482]/30 bg-[#3A4482]/5 hover:bg-[#3A4482]/10 text-[#3A4482] dark:border-[#334b80] dark:bg-[#1c2742] dark:hover:bg-[#243256] dark:text-[#93c5fd] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
                       >
                         <Send className="w-3 h-3" />
                         <span>Check Now</span>
@@ -598,7 +598,7 @@ export const SupervisorFiveCheckPanel: React.FC<SupervisorFiveCheckPanelProps> =
                             : chk.resultState === 'OUTSIDE_GEOFENCE'
                             ? 'border-rose-200 bg-rose-50/60 text-rose-800'
                             : chk.status === 'OPEN' || chk.status === 'WAITING'
-                            ? 'border-[#3A4482]/30 bg-[#3A4482]/5 text-[#3A4482]'
+                            ? 'border-[#3A4482]/30 bg-[#3A4482]/5 text-[#3A4482] dark:border-[#334b80] dark:bg-[#1c2742] dark:text-[#93c5fd]'
                             : chk.resultState
                             ? 'border-amber-200 bg-amber-50/60 text-amber-800'
                             : 'border-neutral-200 bg-white text-neutral-600';

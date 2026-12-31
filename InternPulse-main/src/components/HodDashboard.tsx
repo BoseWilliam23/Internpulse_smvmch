@@ -114,24 +114,24 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
       const attendanceRate =
         verifiedSessions > 0
           ? Math.round((presentCount / verifiedSessions) * 100)
-          : departmentAnalytics?.attendanceRate ?? 0;
+          : 0;
       const breaches = scoped.filter(
         (s) => s.geofenceStatus === 'out_of_bounds' || s.geofenceStatus === 'spoof_detected'
       ).length;
       const geofenceRate =
         verifiedSessions > 0
           ? Math.round(((verifiedSessions - breaches) / verifiedSessions) * 100)
-          : departmentAnalytics?.verificationRate ?? 0;
+          : 0;
       return { verifiedSessions, attendanceRate, breaches, geofenceRate };
     } catch {
       return {
         verifiedSessions: 0,
-        attendanceRate: departmentAnalytics?.attendanceRate ?? 0,
+        attendanceRate: 0,
         breaches: 0,
-        geofenceRate: departmentAnalytics?.verificationRate ?? 0,
+        geofenceRate: 0,
       };
     }
-  }, [currentUser, departmentCode, departmentStudents, departmentAnalytics]);
+  }, [currentUser, departmentCode, departmentStudents]);
 
   // High level department statistics
   const stats = useMemo(() => {
@@ -553,7 +553,11 @@ export const HodDashboard: React.FC<HodDashboardProps> = ({
 
               <div className="p-4 rounded-xl border border-neutral-200/80 bg-neutral-50/50">
                 <span className="text-xs font-medium text-neutral-500">Cohort Batches</span>
-                <p className="text-2xl font-bold text-neutral-900 mt-1">{batches.length}</p>
+                <p className="text-2xl font-bold text-neutral-900 mt-1">
+                  {batches.length > 0
+                    ? batches.length
+                    : new Set(departmentStudents.map((s) => s.batchName?.trim()).filter(Boolean)).size}
+                </p>
                 <div className="text-[11px] text-neutral-900 mt-1">Active terms</div>
               </div>
 

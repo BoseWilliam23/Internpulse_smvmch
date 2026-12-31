@@ -27,6 +27,8 @@
     overflow-x: clip;
     overscroll-behavior-y: contain;
     min-height: 100dvh;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -36,6 +38,18 @@
     select,
     textarea {
       font-size: 16px !important;
+    }
+
+    /* Keep all modals within Android & iPhone safe areas and scrollable */
+    .fixed.inset-0 {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    .fixed.inset-0 > div {
+      max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     }
   }
 }
@@ -163,6 +177,43 @@ html.dark .text-\[\#3A4482\] {
 
 html.dark .text-\[\#DBA328\] {
   color: #f5b82e !important;
+}
+
+/* Semantic status badges, alert banners, and check pills in dark mode (solid, clean, high-contrast) */
+html.dark [class*="bg-rose-50"] {
+  background-color: #2c161f !important;
+}
+html.dark [class*="border-rose-200"] {
+  border-color: #6b2438 !important;
+}
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af !important;
+}
+
+html.dark [class*="bg-amber-50"] {
+  background-color: #292013 !important;
+}
+html.dark [class*="border-amber-200"] {
+  border-color: #66491b !important;
+}
+html.dark .text-amber-800,
+html.dark .text-amber-700,
+html.dark .text-amber-600 {
+  color: #fcd34d !important;
+}
+
+html.dark [class*="bg-emerald-50"] {
+  background-color: #122822 !important;
+}
+html.dark [class*="border-emerald-200"] {
+  border-color: #1d5c49 !important;
+}
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #6ee7b7 !important;
 }
 
 /* Form inputs & selects */

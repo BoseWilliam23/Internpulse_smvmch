@@ -41,7 +41,11 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   // Scoped students within mentor's authorized department or assigned scope
   const effectiveScopedStudents = useMemo(() => {
     if (scopedStudents && scopedStudents.length > 0) return scopedStudents;
-    return internshipRepository.getStudentsForMentorScope(currentUser.id, mentorDept, currentUser);
+    return internshipRepository.getStudentsForMentorScope(
+      currentUser.mentorId || currentUser.id,
+      mentorDept,
+      currentUser
+    );
   }, [scopedStudents, currentUser, mentorDept]);
 
   // Scoped attendance sessions

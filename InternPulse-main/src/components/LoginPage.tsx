@@ -85,7 +85,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   type="text"
                   value={emailOrId}
                   onChange={(e) => setEmailOrId(e.target.value)}
-                  placeholder="e.g. name@smvmch.ac.in or Intern ID"
+                  placeholder="Enter email or ID"
+                  autoComplete="off"
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white focus:outline-none focus:border-[#3A4482] focus:ring-1 focus:ring-[#3A4482] text-xs text-neutral-900 placeholder:text-neutral-400"
                   required
                 />
@@ -112,7 +113,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder="Enter password"
+                  autoComplete="off"
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-neutral-200 bg-white focus:outline-none focus:border-[#3A4482] focus:ring-1 focus:ring-[#3A4482] text-xs text-neutral-900 placeholder:text-neutral-400"
                   required
                 />

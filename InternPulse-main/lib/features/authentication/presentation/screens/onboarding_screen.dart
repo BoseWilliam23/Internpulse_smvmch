@@ -57,7 +57,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Text(
                     'Fill in your host organization details to link with your faculty mentor.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 32),
                   TextField(

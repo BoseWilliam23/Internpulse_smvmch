@@ -371,7 +371,8 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -396,7 +397,9 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                       return Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerLowest,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isUrgent
@@ -404,7 +407,9 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                 : isImportant
                                     ? PulseColors.warning
                                         .withValues(alpha: 0.45)
-                                    : Theme.of(context).colorScheme.outlineVariant,
+                                    : Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant,
                           ),
                         ),
                         child: Column(
@@ -425,7 +430,9 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
-                                          color: Theme.of(context).colorScheme.onSurface,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
                                         ),
                                       ),
                                       if (isUrgent || isImportant)
@@ -460,8 +467,9 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                             vertical: 2,
                                           ),
                                           decoration: BoxDecoration(
-                                            color:
-                                                Theme.of(context).colorScheme.surfaceContainerLow,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .surfaceContainerLow,
                                             borderRadius:
                                                 BorderRadius.circular(8),
                                           ),
@@ -470,8 +478,9 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                             style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w600,
-                                              color:
-                                                  Theme.of(context).colorScheme.onSurfaceVariant,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
                                             ),
                                           ),
                                         ),
@@ -511,14 +520,18 @@ class _NoticeBoardScreenState extends State<NoticeBoardScreen> {
                                   'By ${(n['created_by_name'] ?? 'Head of Department').toString()}',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                   ),
                                 ),
                                 Text(
                                   _formatDate(n['created_at']),
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                   ),
                                 ),
                               ],

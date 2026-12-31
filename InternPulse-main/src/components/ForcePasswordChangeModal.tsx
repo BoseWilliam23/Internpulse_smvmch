@@ -86,7 +86,8 @@ export const ForcePasswordChangeModal: React.FC<ForcePasswordChangeModalProps> =
                 type={showPass ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Min 8 chars, letters + numbers"
+                placeholder="Minimum 8 characters"
+                autoComplete="new-password"
                 className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-[#3A4482]"
                 required
               />
@@ -110,7 +111,8 @@ export const ForcePasswordChangeModal: React.FC<ForcePasswordChangeModalProps> =
                 type={showPass ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter new password"
+                placeholder="Re-enter password"
+                autoComplete="new-password"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-[#3A4482]"
                 required
               />

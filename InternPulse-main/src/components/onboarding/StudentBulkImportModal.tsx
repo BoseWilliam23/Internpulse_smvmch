@@ -377,7 +377,8 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                       Department-wise Breakdown &amp; Shared Postings
                     </div>
                     <div className="max-h-44 overflow-y-auto">
-                      <table className="w-full text-left text-[11px]">
+                      <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] text-left text-[11px]">
                         <thead className="bg-[#EFEDF6] text-[#57657A] uppercase text-[9px] font-bold">
                           <tr>
                             <th className="p-2">Dept</th>
@@ -399,6 +400,7 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                           ))}
                         </tbody>
                       </table>
+                      </div>
                     </div>
                   </div>
 
@@ -547,7 +549,8 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                       <div className="p-2.5 bg-[#FBF8FF] border-b border-neutral-200 font-bold text-xs text-[#1A1B22]">
                         Preview of Verified Rows (First {previewResult.validSampleRows.length} shown):
                       </div>
-                      <table className="w-full text-left text-[11px]">
+                      <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] text-left text-[11px]">
                         <thead className="bg-[#EFEDF6] text-[#57657A] uppercase text-[9px] font-bold">
                           <tr>
                             <th className="p-2">Reg Number</th>
@@ -569,6 +572,7 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                           ))}
                         </tbody>
                       </table>
+                      </div>
                     </div>
                   )}
                 </div>

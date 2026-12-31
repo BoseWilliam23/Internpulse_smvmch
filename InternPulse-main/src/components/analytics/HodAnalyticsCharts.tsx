@@ -132,8 +132,8 @@ const ThinRingMetric: React.FC<{
   const dash = (clamped / 100) * c;
 
   return (
-    <div className="flex flex-col items-center justify-center py-3 px-2 rounded-xl border border-neutral-100 bg-neutral-50/40">
-      <div className="relative w-20 h-20">
+    <div className="flex flex-col items-center justify-center py-2.5 sm:py-3 px-1.5 sm:px-2 rounded-xl border border-neutral-100 bg-neutral-50/40 min-w-0">
+      <div className="relative w-16 h-16 sm:w-20 sm:h-20">
         <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90">
           <circle cx="40" cy="40" r={r} fill="none" stroke="#E5E7EB" strokeWidth="5" />
           <circle
@@ -149,13 +149,13 @@ const ThinRingMetric: React.FC<{
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-base font-semibold tracking-tight text-neutral-900 tabular-nums">
+          <span className="text-sm sm:text-base font-semibold tracking-tight text-neutral-900 tabular-nums">
             {clamped}%
           </span>
         </div>
       </div>
-      <span className="text-xs font-medium text-neutral-800 mt-2">{label}</span>
-      <span className="text-[11px] text-neutral-400 mt-0.5 tabular-nums">{caption}</span>
+      <span className="text-[11px] sm:text-xs font-medium text-neutral-800 mt-1.5 sm:mt-2 truncate max-w-full">{label}</span>
+      <span className="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5 tabular-nums truncate max-w-full">{caption}</span>
     </div>
   );
 };
@@ -247,7 +247,7 @@ export const HodAnalyticsCharts: React.FC<HodAnalyticsChartsProps> = ({
             <h4 className="text-sm font-semibold text-neutral-900">Compliance Overview</h4>
             <p className="text-[11px] text-neutral-400 mt-0.5">Core institutional indicators</p>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <ThinRingMetric
               value={attendanceRate}
               label="Attendance"
@@ -384,7 +384,12 @@ export const HodAnalyticsCharts: React.FC<HodAnalyticsChartsProps> = ({
           <div className="space-y-4">
             {mentors.map((m) => {
               const capacity = Math.max(1, m.capacity || 15);
-              const assigned = m.assignedStudentsCount || 0;
+              const liveAssigned = students.filter(
+                (s) =>
+                  (s.mentorId && s.mentorId.trim().toLowerCase() === m.id.trim().toLowerCase()) ||
+                  (s.mentor && s.mentor.trim().toLowerCase() === m.name.trim().toLowerCase())
+              ).length;
+              const assigned = liveAssigned > 0 ? liveAssigned : m.assignedStudentsCount || 0;
               const pct = Math.min(100, Math.round((assigned / capacity) * 100));
               const fillColor = pct >= 85 ? BRAND_GOLD : BRAND_BLUE;
               return (

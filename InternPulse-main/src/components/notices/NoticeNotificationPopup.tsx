@@ -3,6 +3,7 @@ import { Megaphone, X, ArrowRight, BellRing } from 'lucide-react';
 import { AuthUser } from '../../core/auth/authUser';
 import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
 import { NoticeAudience, NoticePriority, NoticeRecord } from './NoticeBoardView';
+import { isNoticeVisibleToUser, parseNoticeRecipients } from '../../core/notices/noticeTargeting';
 
 interface NoticeNotificationPopupProps {
   currentUser: AuthUser;
@@ -44,19 +45,6 @@ export const NoticeNotificationPopup: React.FC<NoticeNotificationPopupProps> = (
 
   const isTargetRole = currentUser.role === 'student' || currentUser.role === 'mentor';
 
-  const matchesAudience = useCallback(
-    (audience: NoticeAudience): boolean => {
-      if (currentUser.role === 'student') {
-        return audience === 'all' || audience === 'students';
-      }
-      if (currentUser.role === 'mentor') {
-        return audience === 'all' || audience === 'mentors';
-      }
-      return false;
-    },
-    [currentUser.role]
-  );
-
   const checkForNewNotices = useCallback(async () => {
     if (!isTargetRole || !isSupabaseConfigured) return;
     const client = getSupabaseClient();
@@ -87,7 +75,7 @@ export const NoticeNotificationPopup: React.FC<NoticeNotificationPopupProps> = (
           created_at: String(row.created_at || new Date().toISOString()),
         }))
         .filter((n) => {
-          if (!matchesAudience(n.target_audience)) return false;
+          if (!isNoticeVisibleToUser(n, currentUser, false)) return false;
           if (seen.has(n.id)) return false;
           const ts = new Date(n.created_at).getTime();
           return isNaN(ts) || ts >= sevenDaysAgo;
@@ -107,8 +95,9 @@ export const NoticeNotificationPopup: React.FC<NoticeNotificationPopupProps> = (
                   : notice.priority === 'important'
                   ? '[Important] '
                   : '';
+              const { cleanMessage } = parseNoticeRecipients(notice.message);
               const n = new Notification(`${prefix}HOD Notice: ${notice.title}`, {
-                body: notice.message.slice(0, 140),
+                body: cleanMessage.slice(0, 140),
                 tag: `hod-notice-${notice.id}`,
               });
               n.onclick = () => {
@@ -124,7 +113,7 @@ export const NoticeNotificationPopup: React.FC<NoticeNotificationPopupProps> = (
     } catch {
       // ignore transient network failures
     }
-  }, [isTargetRole, currentUser.id, matchesAudience, onOpenNoticeBoard]);
+  }, [isTargetRole, currentUser, onOpenNoticeBoard]);
 
   useEffect(() => {
     if (!isTargetRole) return;
@@ -237,7 +226,7 @@ export const NoticeNotificationPopup: React.FC<NoticeNotificationPopupProps> = (
             {activeNotice.title}
           </h4>
           <p className="text-xs text-neutral-600 leading-relaxed line-clamp-4 whitespace-pre-line">
-            {activeNotice.message}
+            {parseNoticeRecipients(activeNotice.message).cleanMessage}
           </p>
           <div className="text-[10px] text-neutral-400">
             {new Date(activeNotice.created_at).toLocaleString([], {

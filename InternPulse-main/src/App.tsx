@@ -353,7 +353,11 @@ export default function App() {
   const mentorScopeStudents = useMemo(() => {
     if (!currentUser || (currentUser.role !== 'mentor' && currentUser.role !== 'hod' && currentUser.role !== 'admin')) return [];
     const dept = currentUser.departmentCode || currentUser.dept?.split(' ')[0] || 'ADMIN';
-    return internshipRepository.getStudentsForMentorScope(currentUser.id, dept, currentUser);
+    return internshipRepository.getStudentsForMentorScope(
+      currentUser.mentorId || currentUser.id,
+      dept,
+      currentUser
+    );
   }, [currentUser, dataVersion]);
 
   // Scoped Data for active HOD

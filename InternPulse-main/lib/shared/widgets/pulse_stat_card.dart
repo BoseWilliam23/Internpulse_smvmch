@@ -31,7 +31,8 @@ class PulseStatCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
+          border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,8 +58,8 @@ class PulseStatCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color:
-                        iconBackgroundColor ?? Theme.of(context).colorScheme.surfaceContainerHigh,
+                    color: iconBackgroundColor ??
+                        Theme.of(context).colorScheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(

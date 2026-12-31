@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -262,7 +262,8 @@ class _StudentDashboardScreenState
               Text(
                 'Connecting to SMVMCH Supabase backend...',
                 style: TextStyle(
-                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -297,7 +298,8 @@ class _StudentDashboardScreenState
                   error.toString().replaceFirst('Exception: ', ''),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
@@ -444,7 +446,8 @@ class _StudentDashboardScreenState
                 ? 'Grant location access so InternPulse can verify your geofence attendance on this phone.'
                 : 'Turn on device GPS/Location services to complete geofence attendance checks.',
             style: TextStyle(
-                fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -604,7 +607,8 @@ class _StudentDashboardScreenState
             ],
           ),
           const SizedBox(height: 14),
-          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
+          Divider(
+              height: 1, color: Theme.of(context).colorScheme.outlineVariant),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -700,7 +704,9 @@ class _StudentDashboardScreenState
           Text(
             'Your department HOD and faculty mentor will assign your approved host organization and geofence coordinates.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -826,7 +832,9 @@ class _StudentDashboardScreenState
                               ? 'Started at ${formatTime(startedAtRaw)} â€¢ 3 random checks managed by server'
                               : 'Start your session inside the SMVMCH geofence to schedule 3 random checks',
                       style: TextStyle(
-                          fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          fontSize: 11,
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -842,7 +850,8 @@ class _StudentDashboardScreenState
           ),
           if (checks.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
+            Divider(
+                height: 1, color: Theme.of(context).colorScheme.outlineVariant),
             const SizedBox(height: 10),
             Text(
               '3 Random Geofence Checks',
@@ -888,7 +897,9 @@ class _StudentDashboardScreenState
                               'Recorded $completedAt${dist != null ? ' â€¢ ${dist}m' : ''}',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             )
                           else if (chk['status'] == 'SCHEDULED')
@@ -896,7 +907,9 @@ class _StudentDashboardScreenState
                               'Verification time kept private by server',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                         ],

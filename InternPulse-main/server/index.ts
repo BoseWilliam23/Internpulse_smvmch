@@ -39,6 +39,71 @@ function isAllowedCorsOrigin(origin: string | undefined): boolean {
   return false;
 }
 
+const PRIVILEGED_ADMIN_ROLES = new Set([
+  'hod',
+  'admin',
+  'super_admin',
+  'platform_super_admin',
+  'dean',
+  'principal',
+  'department_head',
+]);
+
+function createCallerClient(authHeader: string) {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: authHeader } },
+  });
+}
+
+async function verifyHodOrAdminCaller(
+  adminClient: any,
+  authHeader: string | undefined
+): Promise<{ status: number; message: string; callerClient?: any } | null> {
+  if (!authHeader?.startsWith('Bearer ')) {
+    return { status: 401, message: 'Authentication required.' };
+  }
+  const { data: callerAuth } = await adminClient.auth.getUser(authHeader.slice(7).trim());
+  if (!callerAuth?.user) {
+    return { status: 401, message: 'Invalid token.' };
+  }
+
+  const callerClient = createCallerClient(authHeader);
+
+  const metaRoles = [
+    callerAuth.user.app_metadata?.role,
+    callerAuth.user.user_metadata?.role,
+  ]
+    .filter(Boolean)
+    .map((r) => String(r).trim().toLowerCase());
+
+  if (metaRoles.some((r) => PRIVILEGED_ADMIN_ROLES.has(r))) {
+    return null;
+  }
+
+  let { data: callerProfile } = await callerClient
+    .from('profiles')
+    .select('role')
+    .eq('id', callerAuth.user.id)
+    .maybeSingle();
+
+  if (!callerProfile && callerAuth.user.email) {
+    const byEmail = await callerClient
+      .from('profiles')
+      .select('role')
+      .ilike('email', callerAuth.user.email)
+      .maybeSingle();
+    callerProfile = byEmail.data;
+  }
+
+  const profileRole = callerProfile?.role ? String(callerProfile.role).trim().toLowerCase() : '';
+  if (!profileRole || !PRIVILEGED_ADMIN_ROLES.has(profileRole)) {
+    return { status: 403, message: 'HOD or Admin privileges required.' };
+  }
+
+  return null;
+}
+
 export function createApiApp(): Express {
   const app = express();
   app.set('trust proxy', 1);
@@ -107,26 +172,12 @@ export function createApiApp(): Express {
       res.status(501).json({ data: null, error: { message: 'SUPABASE_SERVICE_ROLE_KEY is not configured.' } });
       return;
     }
-    const authHeader = req.headers.authorization;
-    if (!authHeader?.startsWith('Bearer ')) {
-      res.status(401).json({ data: null, error: { message: 'Authentication required.' } });
-      return;
-    }
     const adminClient = createClient(SUPABASE_URL, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { data: callerAuth } = await adminClient.auth.getUser(authHeader.slice(7).trim());
-    if (!callerAuth?.user) {
-      res.status(401).json({ data: null, error: { message: 'Invalid token.' } });
-      return;
-    }
-    const { data: callerProfile } = await adminClient
-      .from('profiles')
-      .select('role')
-      .eq('id', callerAuth.user.id)
-      .maybeSingle();
-    if (!callerProfile || !['hod', 'admin', 'super_admin', 'platform_super_admin'].includes(callerProfile.role)) {
-      res.status(403).json({ data: null, error: { message: 'HOD or Admin privileges required.' } });
+    const authErrResp = await verifyHodOrAdminCaller(adminClient, req.headers.authorization);
+    if (authErrResp) {
+      res.status(authErrResp.status).json({ data: null, error: { message: authErrResp.message } });
       return;
     }
 
@@ -146,26 +197,144 @@ export function createApiApp(): Express {
       return;
     }
 
-    // Locate target profile securely
+    const callerClient = createCallerClient(req.headers.authorization!);
+
+    // Locate target profile securely using authenticated callerClient + GoTrue admin listUsers fallback
     let targetProfile: { id: string; role: string; email: string | null } | null = null;
     if (studentId) {
-      const { data } = await adminClient.from('profiles').select('id, role, email').eq('student_id', studentId).maybeSingle();
+      const { data } = await callerClient
+        .from('profiles')
+        .select('id, role, email')
+        .ilike('student_id', studentId)
+        .maybeSingle();
       if (data) targetProfile = data;
     }
     if (!targetProfile && mentorId && !studentId) {
-      const { data } = await adminClient.from('profiles').select('id, role, email').eq('mentor_id', mentorId).maybeSingle();
+      const { data } = await callerClient
+        .from('profiles')
+        .select('id, role, email')
+        .ilike('mentor_id', mentorId)
+        .maybeSingle();
       if (data) targetProfile = data;
     }
     if (!targetProfile && previousEmail) {
-      const { data } = await adminClient.from('profiles').select('id, role, email').ilike('email', previousEmail).maybeSingle();
+      const { data } = await callerClient.from('profiles').select('id, role, email').ilike('email', previousEmail).maybeSingle();
       if (data) targetProfile = data;
     }
     if (!targetProfile && email) {
-      const { data } = await adminClient.from('profiles').select('id, role, email').ilike('email', email).maybeSingle();
+      const { data } = await callerClient.from('profiles').select('id, role, email').ilike('email', email).maybeSingle();
       if (data) targetProfile = data;
     }
 
+    let matchedStudentRow: { profile_id?: string | null; email?: string | null; student_id?: string | null; register_number?: string | null } | null = null;
+    if (studentId) {
+      const { data: sRow } = await callerClient
+        .from('students')
+        .select('profile_id, email, student_id, register_number')
+        .or(`student_id.ilike.${studentId},register_number.ilike.${studentId}`)
+        .limit(1)
+        .maybeSingle();
+      if (sRow) matchedStudentRow = sRow;
+    }
+
+    if (!targetProfile && matchedStudentRow?.profile_id) {
+      const { data } = await callerClient
+        .from('profiles')
+        .select('id, role, email')
+        .eq('id', matchedStudentRow.profile_id)
+        .maybeSingle();
+      targetProfile = data || {
+        id: matchedStudentRow.profile_id,
+        role: 'student',
+        email: matchedStudentRow.email || previousEmail || email || null,
+      };
+    }
+    if (!targetProfile && matchedStudentRow?.email) {
+      const { data } = await callerClient
+        .from('profiles')
+        .select('id, role, email')
+        .ilike('email', matchedStudentRow.email)
+        .maybeSingle();
+      if (data) targetProfile = data;
+    }
     if (!targetProfile) {
+      const candidateEmails = new Set(
+        [previousEmail, email, matchedStudentRow?.email?.trim().toLowerCase()].filter(Boolean) as string[]
+      );
+      const { data: listData } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const foundAuthUser = listData?.users?.find((u: any) => {
+        const uEmail = (u.email || '').trim().toLowerCase();
+        if (uEmail && candidateEmails.has(uEmail)) return true;
+        const metaSid = (u.user_metadata?.studentId || u.user_metadata?.student_id || '').toString().trim().toUpperCase();
+        if (studentId && metaSid && metaSid === studentId.toUpperCase()) return true;
+        const metaMid = (u.user_metadata?.mentorId || u.user_metadata?.mentor_id || '').toString().trim().toUpperCase();
+        return Boolean(mentorId && !studentId && metaMid && metaMid === mentorId.toUpperCase());
+      });
+      if (foundAuthUser) {
+        targetProfile = {
+          id: foundAuthUser.id,
+          role: String(foundAuthUser.user_metadata?.role || body.role || 'student').toLowerCase(),
+          email: foundAuthUser.email ?? null,
+        };
+      }
+    }
+
+    if (!targetProfile) {
+      // If updating a student record that exists in `students` without an auth/profile row:
+      if (matchedStudentRow) {
+        if (password && email) {
+          const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
+            email,
+            password,
+            email_confirm: true,
+            user_metadata: {
+              role: 'student',
+              student_id: studentId,
+              ...(fullName ? { full_name: fullName } : {}),
+              ...(departmentCode ? { department_code: departmentCode } : {}),
+            },
+          });
+          if (createErr || !created?.user) {
+            res.status(400).json({ data: null, error: { message: createErr?.message || 'Failed to provision student login.' } });
+            return;
+          }
+          res.json({ data: { updatedUserId: created.user.id, createdAuthUser: true }, error: null });
+          return;
+        }
+        res.json({ data: { updatedUserId: null, skippedProfileUpdate: true }, error: null });
+        return;
+      }
+      if (mentorId && !studentId) {
+        const { data: mRow } = await callerClient
+          .from('mentors')
+          .select('mentor_id')
+          .ilike('mentor_id', mentorId)
+          .limit(1)
+          .maybeSingle();
+        if (mRow) {
+          if (password && email) {
+            const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
+              email,
+              password,
+              email_confirm: true,
+              user_metadata: {
+                role: 'mentor',
+                mentor_id: mentorId,
+                ...(fullName ? { full_name: fullName } : {}),
+                ...(departmentCode ? { department_code: departmentCode } : {}),
+              },
+            });
+            if (createErr || !created?.user) {
+              res.status(400).json({ data: null, error: { message: createErr?.message || 'Failed to provision mentor login.' } });
+              return;
+            }
+            res.json({ data: { updatedUserId: created.user.id, createdAuthUser: true }, error: null });
+            return;
+          }
+          res.json({ data: { updatedUserId: null, skippedProfileUpdate: true }, error: null });
+          return;
+        }
+      }
       res.status(404).json({ data: null, error: { message: 'User profile not found for update.' } });
       return;
     }
@@ -200,8 +369,8 @@ export function createApiApp(): Express {
     if (mentorId !== undefined) profileUpdate.mentor_id = mentorId;
     if (batchName !== undefined) profileUpdate.batch_name = batchName;
 
-    const { error: profErr } = await adminClient.from('profiles').update(profileUpdate).eq('id', targetProfile.id);
-    if (profErr) {
+    const { error: profErr } = await callerClient.from('profiles').update(profileUpdate).eq('id', targetProfile.id);
+    if (profErr && profErr.code !== '42501') {
       res.status(400).json({ data: null, error: { message: profErr.message } });
       return;
     }
@@ -215,26 +384,12 @@ export function createApiApp(): Express {
       res.status(501).json({ data: null, error: { message: 'SUPABASE_SERVICE_ROLE_KEY is not configured.' } });
       return;
     }
-    const authHeader = req.headers.authorization;
-    if (!authHeader?.startsWith('Bearer ')) {
-      res.status(401).json({ data: null, error: { message: 'Authentication required.' } });
-      return;
-    }
     const adminClient = createClient(SUPABASE_URL, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { data: callerAuth } = await adminClient.auth.getUser(authHeader.slice(7).trim());
-    if (!callerAuth?.user) {
-      res.status(401).json({ data: null, error: { message: 'Invalid token.' } });
-      return;
-    }
-    const { data: callerProfile } = await adminClient
-      .from('profiles')
-      .select('role')
-      .eq('id', callerAuth.user.id)
-      .maybeSingle();
-    if (!callerProfile || !['hod', 'admin', 'super_admin', 'platform_super_admin'].includes(callerProfile.role)) {
-      res.status(403).json({ data: null, error: { message: 'HOD or Admin privileges required.' } });
+    const authErrResp = await verifyHodOrAdminCaller(adminClient, req.headers.authorization);
+    if (authErrResp) {
+      res.status(authErrResp.status).json({ data: null, error: { message: authErrResp.message } });
       return;
     }
     const userId = req.body?.userId ? String(req.body.userId).trim() : '';

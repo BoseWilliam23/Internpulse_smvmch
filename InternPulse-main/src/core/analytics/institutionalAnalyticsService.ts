@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * INTERNPULSE â€” PHASE 17E: INSTITUTIONAL ANALYTICS & CROSS-DEPARTMENT REPORTING
  * Real Database Record Aggregation, Canonical Verification Outcome Distinction,
@@ -209,8 +209,7 @@ export class InstitutionalAnalyticsService {
     }
     const departmentName = dept ? dept.name : `${normDept} Department`;
 
-    const allStudents = internshipRepository.getAllStudentsForAdmin(caller);
-    const deptStudents = allStudents.filter((s) => (s.departmentCode || s.dept || '').toUpperCase() === normDept);
+    const deptStudents = internshipRepository.getStudentsForHod(normDept, caller);
 
     const allBatches = internshipRepository.getInternshipBatches(normDept, caller);
     const batchesSummary = allBatches.map((b) => {
@@ -228,8 +227,7 @@ export class InstitutionalAnalyticsService {
     });
 
     // Mentor Workload Allocation
-    const allMentors = internshipRepository.getAllMentorsForAdmin(caller);
-    const deptMentors = allMentors.filter((m) => m.departmentCode.toUpperCase() === normDept);
+    const deptMentors = internshipRepository.getMentorsForHod(normDept, caller);
     const mentorWorkload = deptMentors.map((m) => {
       const assigned = deptStudents.filter(
         (s) => s.mentorId.toLowerCase() === m.id.toLowerCase() || s.mentor.toLowerCase() === m.name.toLowerCase()
@@ -575,9 +573,14 @@ export class InstitutionalAnalyticsService {
 
       case 'mentor_workload': {
         const deptCode = options.departmentCode || caller.departmentCode || 'ALL';
-        const allMentors = internshipRepository.getAllMentorsForAdmin();
-        const mentors = deptCode !== 'ALL' ? allMentors.filter((m) => m.departmentCode.toUpperCase() === deptCode.toUpperCase()) : allMentors;
-        const students = internshipRepository.getAllStudents();
+        const mentors =
+          deptCode !== 'ALL'
+            ? internshipRepository.getMentorsForHod(deptCode, caller)
+            : internshipRepository.getAllMentorsForAdmin(caller);
+        const students =
+          deptCode !== 'ALL'
+            ? internshipRepository.getStudentsForHod(deptCode, caller)
+            : internshipRepository.getAllStudentsForAdmin(caller);
 
         title = `SMVMCH Faculty Mentor Allocation & Workload (${deptCode})`;
         headers = ['Mentor ID', 'Mentor Name', 'Department', 'Assigned Students', 'Active Load Status'];

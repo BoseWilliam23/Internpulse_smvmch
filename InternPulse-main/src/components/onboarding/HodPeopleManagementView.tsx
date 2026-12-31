@@ -528,7 +528,8 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
                   type="text"
                   value={mentorName}
                   onChange={e => setMentorName(e.target.value)}
-                  placeholder="Enter faculty mentor full name"
+                  placeholder="Enter full name"
+                  autoComplete="off"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#3A4482]"
                   required
                 />
@@ -544,7 +545,8 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
                     type="email"
                     value={mentorEmail}
                     onChange={e => setMentorEmail(e.target.value)}
-                    placeholder="e.g. faculty@smvmch.ac.in"
+                    placeholder="Enter institutional email"
+                    autoComplete="off"
                     className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#3A4482]"
                     required
                   />
@@ -561,7 +563,8 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
                     type={showMentorPassword ? 'text' : 'password'}
                     value={mentorPassword}
                     onChange={e => setMentorPassword(e.target.value)}
-                    placeholder={editingMentorId ? 'Leave blank to keep existing (min 8 chars)' : 'Minimum 8 characters'}
+                    placeholder={editingMentorId ? 'Leave blank to keep current' : 'Minimum 8 characters'}
+                    autoComplete="new-password"
                     minLength={editingMentorId ? undefined : 8}
                     className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#3A4482]"
                     required={!editingMentorId}
@@ -588,7 +591,8 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
                       value={mentorId}
                       disabled={Boolean(editingMentorId)}
                       onChange={e => setMentorId(e.target.value)}
-                      placeholder={`MENTOR_${mentorDept}_01`}
+                      placeholder="Auto-generated if blank"
+                      autoComplete="off"
                       className="w-full pl-8 pr-3 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#3A4482] disabled:bg-neutral-100"
                     />
                   </div>
@@ -751,7 +755,8 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
                   type="text"
                   value={studentName}
                   onChange={e => setStudentName(e.target.value)}
-                  placeholder="Enter student full name"
+                  placeholder="Enter full name"
+                  autoComplete="off"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#3A4482]"
                   required
                 />
@@ -766,7 +771,8 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
                     type="email"
                     value={studentEmail}
                     onChange={e => setStudentEmail(e.target.value)}
-                    placeholder="intern@smvmch.ac.in"
+                    placeholder="Enter email address"
+                    autoComplete="off"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#3A4482]"
                     required
                   />
@@ -782,7 +788,8 @@ export const HodPeopleManagementView: React.FC<HodPeopleManagementViewProps> = (
                       type={showStudentPassword ? 'text' : 'password'}
                       value={studentPassword}
                       onChange={e => setStudentPassword(e.target.value)}
-                      placeholder={editingStudentId ? 'Leave blank to keep (min 8 chars)' : 'Min 8 chars'}
+                      placeholder={editingStudentId ? 'Leave blank to keep current' : 'Minimum 8 characters'}
+                      autoComplete="new-password"
                       minLength={editingStudentId ? undefined : 8}
                       className="w-full pl-8 pr-8 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#3A4482]"
                       required={!editingStudentId}

@@ -170,7 +170,8 @@ class _StudentNotificationsScreenState
                 _errorMessage!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
@@ -198,7 +199,8 @@ class _StudentNotificationsScreenState
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.notifications_off_outlined,
-                    size: 36, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    size: 36,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               Text(
@@ -213,7 +215,8 @@ class _StudentNotificationsScreenState
                 'No new announcements or geofence verification alerts.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -333,7 +336,9 @@ class _StudentNotificationsScreenState
                     '${item.createdAt.day}/${item.createdAt.month} • ${item.createdAt.hour.toString().padLeft(2, '0')}:${item.createdAt.minute.toString().padLeft(2, '0')}',
                     style: TextStyle(
                         fontSize: 10,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurfaceVariant
                             .withValues(alpha: 0.7)),
                   ),
                 ],

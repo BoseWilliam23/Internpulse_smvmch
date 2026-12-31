@@ -224,12 +224,30 @@ export class AuthorizationPolicy {
     if (departmentCode) {
       const callerDept = (caller.departmentCode || caller.dept?.split(' ')[0] || '').trim().toUpperCase();
       const targetDept = departmentCode.trim().toUpperCase();
-      // Allow if caller dept matches, caller is institutional-wide HOD ('ADMIN'/'ALL'), or super-admin/admin
+      const ahsSubDepts = new Set([
+        'ALLIED',
+        'CCT',
+        'CLT',
+        'CPT',
+        'EMT',
+        'MLT',
+        'OTAT',
+        'RIT',
+        'NCT',
+        'HBBT',
+        'HBB',
+        'RDT',
+        'RMCE',
+        'RMC',
+      ]);
+      const isAlliedUmbrellaMatch = callerDept === 'ALLIED' && ahsSubDepts.has(targetDept);
+      // Allow if caller dept matches, caller is institutional-wide HOD ('ADMIN'/'ALL'), ALLIED umbrella HOD for AHS programs, or super-admin/admin
       if (
         callerDept &&
         callerDept !== 'ADMIN' &&
         callerDept !== 'ALL' &&
         callerDept !== targetDept &&
+        !isAlliedUmbrellaMatch &&
         caller.role !== 'admin' &&
         caller.role !== 'super_admin'
       ) {

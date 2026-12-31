@@ -851,6 +851,12 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
 
     const normDept = (mentorDept || '').trim().toUpperCase();
     const normMentorId = (mentorId || '').trim().toLowerCase();
+    const mentorMatchIds = new Set<string>();
+    if (normMentorId) mentorMatchIds.add(normMentorId);
+    if (caller?.role === 'mentor') {
+      if (caller.mentorId) mentorMatchIds.add(caller.mentorId.trim().toLowerCase());
+      if (caller.id) mentorMatchIds.add(caller.id.trim().toLowerCase());
+    }
 
     return this.students.filter(s => {
       const sDept = (s.departmentCode || s.dept || '').trim().toUpperCase();
@@ -866,7 +872,10 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
       }
 
       // Assigned directly
-      if (normMentorId && (sMentorId === normMentorId || (caller && sMentorName === caller.name.trim().toLowerCase()))) {
+      if (
+        (sMentorId && mentorMatchIds.has(sMentorId)) ||
+        (mentorMatchIds.size > 0 && caller && sMentorName === caller.name.trim().toLowerCase())
+      ) {
         return true;
       }
 

@@ -27,21 +27,29 @@ class _InternPulseAppState extends ConsumerState<InternPulseApp> {
       themeMode: themeMode,
       routerConfig: appRouter,
       builder: (context, child) {
-        return OfflineGate(
-          child: Stack(
-            children: [
-              if (child != null) child,
-              if (_showSplash)
-                Positioned.fill(
-                  child: LogoSplashOverlay(
-                    onCompleted: () {
-                      if (mounted) {
-                        setState(() => _showSplash = false);
-                      }
-                    },
+        final mediaQuery = MediaQuery.of(context);
+        final clampedScaler = mediaQuery.textScaler.clamp(
+          minScaleFactor: 0.85,
+          maxScaleFactor: 1.25,
+        );
+        return MediaQuery(
+          data: mediaQuery.copyWith(textScaler: clampedScaler),
+          child: OfflineGate(
+            child: Stack(
+              children: [
+                if (child != null) child,
+                if (_showSplash)
+                  Positioned.fill(
+                    child: LogoSplashOverlay(
+                      onCompleted: () {
+                        if (mounted) {
+                          setState(() => _showSplash = false);
+                        }
+                      },
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },

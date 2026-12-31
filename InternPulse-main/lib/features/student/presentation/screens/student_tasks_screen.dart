@@ -38,9 +38,8 @@ class StudentTasksScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTaskItem(
-      BuildContext context,
-      String title, String desc, String due, double progress, String status) {
+  Widget _buildTaskItem(BuildContext context, String title, String desc,
+      String due, double progress, String status) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -82,15 +81,18 @@ class StudentTasksScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Text(desc,
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 13)),
           const SizedBox(height: 12),
           LinearProgressIndicator(
               value: progress,
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh),
+              backgroundColor:
+                  Theme.of(context).colorScheme.surfaceContainerHigh),
           const SizedBox(height: 8),
           Text(due,
               style: TextStyle(
-                  fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
       ),
     );
@@ -117,8 +119,9 @@ class StudentUpdateProgressScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Your faculty mentor will receive this update in real-time.',
-              style:
-                  TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 13),
             ),
             const SizedBox(height: 20),
             const TextField(

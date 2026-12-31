@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../core/theme/color_schemes.dart';
 import '../../repositories/supabase_verification_repository.dart';
 
@@ -205,7 +205,8 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                   decoration: BoxDecoration(
                     color: Theme.of(context).scaffoldBackgroundColor,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                    border: Border.all(
+                        color: Theme.of(context).colorScheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +229,9 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                             decoration: BoxDecoration(
                               color: (isActive && isConnected
                                       ? PulseColors.success
-                                      : Theme.of(context).colorScheme.onSurfaceVariant)
+                                      : Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant)
                                   .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -241,7 +244,9 @@ class _SessionOversightSectionState extends State<SessionOversightSection> {
                                 fontWeight: FontWeight.w700,
                                 color: isActive && isConnected
                                     ? PulseColors.success
-                                    : Theme.of(context).colorScheme.onSurfaceVariant,
+                                    : Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                               ),
                             ),
                           ),

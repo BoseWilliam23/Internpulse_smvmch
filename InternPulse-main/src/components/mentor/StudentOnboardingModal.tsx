@@ -204,7 +204,8 @@ export const StudentOnboardingModal: React.FC<StudentOnboardingModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. SMVMCH-INT-015"
+                  placeholder="Enter register number"
+                  autoComplete="off"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value.toUpperCase())}
                   className="w-full p-2.5 rounded-xl border border-neutral-200 font-mono focus:outline-none focus:border-[#24389C]"
@@ -219,7 +220,8 @@ export const StudentOnboardingModal: React.FC<StudentOnboardingModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="Enter intern full name"
+                  placeholder="Enter full name"
+                  autoComplete="off"
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#24389C]"
@@ -234,7 +236,8 @@ export const StudentOnboardingModal: React.FC<StudentOnboardingModalProps> = ({
                 <input
                   type="email"
                   required
-                  placeholder="e.g. intern@smvmch.ac.in"
+                  placeholder="Enter email address"
+                  autoComplete="off"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#24389C]"

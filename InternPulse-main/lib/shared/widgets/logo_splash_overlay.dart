@@ -139,7 +139,9 @@ class _LogoSplashOverlayState extends State<LogoSplashOverlay>
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(22),
                                 border: Border.all(
-                                  color: Theme.of(context).colorScheme.outlineVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant,
                                 ),
                                 boxShadow: [
                                   BoxShadow(

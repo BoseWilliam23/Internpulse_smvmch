@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/auth/auth_provider.dart';
@@ -91,8 +91,9 @@ class _StudentAttendanceScreenState
             SizedBox(height: 16),
             Text(
               'Fetching attendance records from Supabase...',
-              style:
-                  TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -129,7 +130,8 @@ class _StudentAttendanceScreenState
                 _errorMessage!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
@@ -158,7 +160,8 @@ class _StudentAttendanceScreenState
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.event_busy_rounded,
-                    size: 36, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    size: 36,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               Text(
@@ -173,7 +176,8 @@ class _StudentAttendanceScreenState
                 'Your daily check-in and check-out logs verified against approved geofence facilities will appear here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
               OutlinedButton.icon(
@@ -276,7 +280,8 @@ class _StudentAttendanceScreenState
           Text(
             title,
             style: TextStyle(
-                fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -363,7 +368,10 @@ class _StudentAttendanceScreenState
                   children: [
                     Text('Check In',
                         style: TextStyle(
-                            fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                            fontSize: 11,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
                     const SizedBox(height: 2),
                     Text(checkInTime,
                         style: const TextStyle(
@@ -377,7 +385,10 @@ class _StudentAttendanceScreenState
                   children: [
                     Text('Check Out',
                         style: TextStyle(
-                            fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                            fontSize: 11,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
                     const SizedBox(height: 2),
                     Text(checkOutTime,
                         style: const TextStyle(
@@ -391,7 +402,10 @@ class _StudentAttendanceScreenState
                   children: [
                     Text('Total Hours',
                         style: TextStyle(
-                            fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                            fontSize: 11,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
                     const SizedBox(height: 2),
                     Text('${record.totalHours.toStringAsFixed(1)} hrs',
                         style: const TextStyle(
