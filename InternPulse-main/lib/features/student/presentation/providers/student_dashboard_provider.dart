@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_provider.dart';
@@ -123,6 +123,19 @@ class StudentDashboardNotifier
     loadDashboard();
   }
 
+  Future<T> _safeLoad<T>(
+    String label,
+    Future<T> Function() loader,
+    T fallback,
+  ) async {
+    try {
+      return await loader();
+    } catch (e) {
+      debugPrint('[StudentDashboardNotifier] $label fallback: $e');
+      return fallback;
+    }
+  }
+
   Future<void> loadDashboard({bool isRefresh = false}) async {
     if (!isRefresh) {
       state = const AsyncValue.loading();
@@ -145,14 +158,35 @@ class StudentDashboardNotifier
 
       final studentIdQuery = currentUser.id;
 
-      // Parallel data retrieval with resilience
+      // Parallel data retrieval with per-query resilience
       Map<String, dynamic>? sessionProgress;
       final results = await Future.wait([
-        internshipRepo.getActiveAssignment(studentIdQuery),
-        attendanceRepo.getAttendanceHistory(studentIdQuery),
-        attendanceRepo.getTodayAttendance(studentIdQuery),
-        verificationRepo.getVerificationHistory(studentIdQuery, limit: 10),
-        notificationRepo.getUnreadCount(studentIdQuery),
+        _safeLoad<InternshipModel?>(
+          'activeAssignment',
+          () => internshipRepo.getActiveAssignment(studentIdQuery),
+          null,
+        ),
+        _safeLoad<List<AttendanceModel>>(
+          'attendanceHistory',
+          () => attendanceRepo.getAttendanceHistory(studentIdQuery),
+          const <AttendanceModel>[],
+        ),
+        _safeLoad<AttendanceModel?>(
+          'todayAttendance',
+          () => attendanceRepo.getTodayAttendance(studentIdQuery),
+          null,
+        ),
+        _safeLoad<List<LocationVerificationModel>>(
+          'verificationHistory',
+          () => verificationRepo.getVerificationHistory(studentIdQuery,
+              limit: 10),
+          const <LocationVerificationModel>[],
+        ),
+        _safeLoad<int>(
+          'unreadNotifications',
+          () => notificationRepo.getUnreadCount(studentIdQuery),
+          0,
+        ),
       ]);
 
       if (verificationRepo is NeonVerificationRepository) {
@@ -175,8 +209,11 @@ class StudentDashboardNotifier
 
       LocationModel? location;
       if (activeAssignment?.locationId != null) {
-        location =
-            await internshipRepo.getLocationById(activeAssignment!.locationId!);
+        location = await _safeLoad<LocationModel?>(
+          'assignedLocation',
+          () => internshipRepo.getLocationById(activeAssignment!.locationId!),
+          null,
+        );
       }
 
       final data = StudentDashboardData(

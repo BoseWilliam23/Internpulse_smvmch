@@ -129,7 +129,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         currentUser,
         pendingPreviewUrl || undefined
       );
-      setProfile(updated);
+      setProfile({ ...updated, privacySettings: { ...updated.privacySettings } });
       setPendingPhotoBytes(null);
       setPendingPreviewUrl(null);
       setFeedback({ type: 'success', text: 'Profile photograph updated.' });
@@ -145,7 +145,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
     setFeedback(null);
     try {
       const updated = await profileManagementService.removeProfilePhoto(currentUser.id, currentUser);
-      setProfile(updated);
+      setProfile({ ...updated, privacySettings: { ...updated.privacySettings } });
       setPendingPhotoBytes(null);
       setPendingPreviewUrl(null);
       setFeedback({ type: 'success', text: 'Profile photograph removed.' });
@@ -172,7 +172,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         currentUser
       );
       hasEditedProfileRef.current = false;
-      setProfile(updated);
+      setProfile({ ...updated, privacySettings: { ...updated.privacySettings } });
       setFeedback({ type: 'success', text: 'Profile updated successfully.' });
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Failed to update profile.' });
@@ -219,7 +219,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         { [key]: value },
         currentUser
       );
-      setProfile(updated);
+      setProfile({ ...updated, privacySettings: { ...updated.privacySettings } });
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Failed to update notification preferences.' });
     }
@@ -235,7 +235,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         { [key]: value },
         currentUser
       );
-      setProfile(updated);
+      setProfile({ ...updated, privacySettings: { ...updated.privacySettings } });
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Failed to update privacy settings.' });
     }

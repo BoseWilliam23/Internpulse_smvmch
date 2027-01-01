@@ -120,6 +120,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-3 text-neutral-400 hover:text-neutral-600"
                 >
