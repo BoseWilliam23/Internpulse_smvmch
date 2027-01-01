@@ -26,6 +26,7 @@ import { StudentOnboardingModal } from './StudentOnboardingModal';
 import { BulkStudentImportModal } from './BulkStudentImportModal';
 import { InternshipAssignmentModal } from './InternshipAssignmentModal';
 import { internshipRepository } from '../../core/repository/internshipRepository';
+import { authService } from '../../core/auth/authService';
 import { CsvSecurity } from '../../core/utils/csvSecurity';
 
 interface MentorStudentManagementViewProps {
@@ -144,9 +145,32 @@ export const MentorStudentManagementView: React.FC<MentorStudentManagementViewPr
   };
 
   // Handle Onboard Student Submit
-  const handleOnboardSubmit = async (data: Omit<StudentRecord, 'id'>) => {
-    await internshipRepository.onboardStudent(data, currentUser);
-    showToast(`Student ${data.studentName} onboarded successfully!`);
+  const handleOnboardSubmit = async (data: Omit<StudentRecord, 'id'> & { initialPassword?: string }) => {
+    const { initialPassword, ...studentPayload } = data;
+    if (initialPassword && studentPayload.email) {
+      const authRes = await authService.provisionSupabaseAccount(
+        studentPayload.email,
+        initialPassword,
+        'student',
+        {
+          id: studentPayload.studentId,
+          studentId: studentPayload.studentId,
+          mentorId: studentPayload.mentorId,
+          name: studentPayload.studentName,
+          departmentCode: studentPayload.departmentCode,
+          year: studentPayload.year || studentPayload.academicYear,
+          phone: studentPayload.phone,
+          company: studentPayload.company,
+          internshipRole: studentPayload.role,
+          ...(studentPayload.batchName ? { batchName: studentPayload.batchName } : {}),
+        } as any
+      );
+      if (!authRes.success) {
+        throw new Error(authRes.message || 'Failed to create student login credentials.');
+      }
+    }
+    await internshipRepository.onboardStudent(studentPayload, currentUser);
+    showToast(`Student ${studentPayload.studentName} onboarded with login credentials!`);
     if (onRefreshData) onRefreshData();
   };
 

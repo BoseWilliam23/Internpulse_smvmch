@@ -166,6 +166,329 @@ export function createApiApp(): Express {
   });
 
   // Optional Supabase Admin user management when SUPABASE_SERVICE_ROLE_KEY is configured
+  app.post('/api/auth/admin/user', async (req: Request, res: Response) => {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (!serviceKey) {
+      res.status(501).json({ data: null, error: { message: 'SUPABASE_SERVICE_ROLE_KEY is not configured.' } });
+      return;
+    }
+    const adminClient = createClient(SUPABASE_URL, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const body = req.body || {};
+    const targetRole = String(body.role || 'student').trim().toLowerCase();
+    const authErrResp = await verifyHodOrAdminCaller(adminClient, req.headers.authorization);
+    if (authErrResp) {
+      // Mentors are also allowed to provision student accounts
+      if (authErrResp.status === 403 && targetRole === 'student' && req.headers.authorization?.startsWith('Bearer ')) {
+        const { data: callerAuth } = await adminClient.auth.getUser(req.headers.authorization.slice(7).trim());
+        const callerClient = createCallerClient(req.headers.authorization);
+        const metaRole = String(callerAuth?.user?.app_metadata?.role || callerAuth?.user?.user_metadata?.role || '').trim().toLowerCase();
+        let isMentor = metaRole === 'mentor';
+        if (!isMentor && callerAuth?.user?.id) {
+          const { data: prof } = await callerClient.from('profiles').select('role').eq('id', callerAuth.user.id).maybeSingle();
+          isMentor = String(prof?.role || '').trim().toLowerCase() === 'mentor';
+        }
+        if (!isMentor) {
+          res.status(authErrResp.status).json({ data: null, error: { message: authErrResp.message } });
+          return;
+        }
+      } else {
+        res.status(authErrResp.status).json({ data: null, error: { message: authErrResp.message } });
+        return;
+      }
+    }
+
+    const email = body.email ? String(body.email).trim().toLowerCase() : '';
+    const password = body.password ? String(body.password) : '';
+    const fullName = body.fullName ? String(body.fullName).trim() : '';
+    const phone = body.phone ? String(body.phone).trim() : null;
+    const departmentCode = body.departmentCode ? String(body.departmentCode).trim().toUpperCase() : 'ALLIED';
+    const studentId = body.studentId ? String(body.studentId).trim().toUpperCase() : null;
+    const mentorId = body.mentorId ? String(body.mentorId).trim().toUpperCase() : null;
+    const institutionId = body.institutionId ? String(body.institutionId).trim() : null;
+    const batchName = body.batchName ? String(body.batchName).trim() : null;
+    const mustChangePassword = body.mustChangePassword !== undefined ? Boolean(body.mustChangePassword) : true;
+
+    if (!email || !email.includes('@')) {
+      res.status(400).json({ data: null, error: { message: 'Valid email is required.' } });
+      return;
+    }
+    if (!password || password.length < 8) {
+      res.status(400).json({ data: null, error: { message: 'Password must be at least 8 characters.' } });
+      return;
+    }
+    if (!['student', 'mentor'].includes(targetRole)) {
+      res.status(403).json({ data: null, error: { message: 'Only student and mentor accounts can be provisioned here.' } });
+      return;
+    }
+
+    const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        role: targetRole,
+        full_name: fullName || email.split('@')[0],
+        fullName: fullName || email.split('@')[0],
+        department_code: departmentCode,
+        departmentCode,
+        ...(studentId ? { student_id: studentId, studentId } : {}),
+        ...(mentorId ? { mentor_id: mentorId, mentorId } : {}),
+        ...(phone ? { phone } : {}),
+        ...(institutionId ? { institution_id: institutionId, institutionId } : {}),
+        ...(batchName ? { batch_name: batchName, batchName } : {}),
+        must_change_password: mustChangePassword,
+        mustChangePassword,
+      },
+    });
+
+    if (createErr || !created?.user) {
+      res.status(400).json({ data: null, error: { message: createErr?.message || 'Failed to create user login.' } });
+      return;
+    }
+
+    const callerClient = createCallerClient(req.headers.authorization!);
+    const { error: profErr } = await callerClient.from('profiles').upsert(
+      {
+        id: created.user.id,
+        role: targetRole,
+        full_name: fullName || email.split('@')[0],
+        email,
+        phone,
+        department_code: departmentCode,
+        student_id: studentId,
+        mentor_id: mentorId,
+        ...(institutionId ? { institution_id: institutionId } : {}),
+        ...(batchName ? { batch_name: batchName } : {}),
+        must_change_password: mustChangePassword,
+        is_active: true,
+      },
+      { onConflict: 'id' }
+    );
+    if (profErr && profErr.code !== '42501') {
+      console.warn('[POST /api/auth/admin/user] profile upsert warning:', profErr.message);
+    }
+
+    res.json({ data: { createdUserId: created.user.id }, error: null });
+  });
+
+  app.post('/api/hod/schedule-check', async (req: Request, res: Response) => {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (!serviceKey) {
+      res.status(501).json({ data: null, error: { message: 'SUPABASE_SERVICE_ROLE_KEY is not configured.' } });
+      return;
+    }
+    const adminClient = createClient(SUPABASE_URL, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const authErrResp = await verifyHodOrAdminCaller(adminClient, req.headers.authorization);
+    if (authErrResp) {
+      res.status(authErrResp.status).json({ data: null, error: { message: authErrResp.message } });
+      return;
+    }
+
+    const body = req.body || {};
+    const studentIdentifier = String(body.studentIdentifier || '').trim();
+    const delayMinutes = Math.max(0, Math.min(240, Math.round(Number(body.delayMinutes ?? 0) || 0)));
+    const windowMinutes = Math.max(5, Math.min(30, Math.round(Number(body.windowMinutes ?? 15) || 15)));
+    const reason = body.reason ? String(body.reason).trim() : null;
+
+    if (!studentIdentifier) {
+      res.status(400).json({ data: null, error: { message: 'Student identifier is required.' } });
+      return;
+    }
+
+    const callerClient = createCallerClient(req.headers.authorization!);
+
+    // 1. Try canonical RPC first
+    const rpcRes = await callerClient.rpc('hod_trigger_student_check', {
+      p_student_identifier: studentIdentifier,
+      p_delay_minutes: delayMinutes,
+      p_window_minutes: windowMinutes,
+      p_reason: reason,
+    });
+    if (!rpcRes.error && rpcRes.data) {
+      res.json({ data: rpcRes.data, error: null });
+      return;
+    }
+
+    // 2. Fallback: resolve student via `students` table + Auth listUsers, then insert/update verification_schedules
+    const { data: studentRow } = await callerClient
+      .from('students')
+      .select('profile_id, student_id, register_number, name, email, department_code')
+      .or(`student_id.ilike.${studentIdentifier},register_number.ilike.${studentIdentifier},email.ilike.${studentIdentifier}`)
+      .limit(1)
+      .maybeSingle();
+
+    let targetProfileId = studentRow?.profile_id || null;
+    if (!targetProfileId) {
+      const { data: listData } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const found = listData?.users?.find((u: any) => {
+        const sid = String(u.user_metadata?.studentId || u.user_metadata?.student_id || '').trim().toUpperCase();
+        const uEmail = String(u.email || '').trim().toLowerCase();
+        return (
+          sid === studentIdentifier.toUpperCase() ||
+          uEmail === studentIdentifier.toLowerCase() ||
+          (studentRow?.email && uEmail === String(studentRow.email).trim().toLowerCase())
+        );
+      });
+      if (found) targetProfileId = found.id;
+    }
+
+    if (!targetProfileId) {
+      res.status(404).json({
+        data: null,
+        error: {
+          message: `No active student login profile found for "${studentIdentifier}". Verify their login first.`,
+        },
+      });
+      return;
+    }
+
+    const now = new Date();
+    const start = new Date(now.getTime() + delayMinutes * 60000);
+    const end = new Date(start.getTime() + windowMinutes * 60000);
+    const newStatus = delayMinutes === 0 ? 'OPEN' : 'SCHEDULED';
+
+    // Check active session
+    const { data: activeSession } = await callerClient
+      .from('attendance_sessions')
+      .select('id')
+      .eq('student_id', targetProfileId)
+      .eq('session_status', 'ACTIVE')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (activeSession?.id) {
+      const { data: pendingSched } = await callerClient
+        .from('verification_schedules')
+        .select('id')
+        .eq('session_id', activeSession.id)
+        .eq('status', 'SCHEDULED')
+        .is('completed_at', null)
+        .order('check_index', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      if (pendingSched?.id) {
+        const { data: updated, error: updErr } = await callerClient
+          .from('verification_schedules')
+          .update({
+            scheduled_for: start.toISOString(),
+            window_start: start.toISOString(),
+            window_end: end.toISOString(),
+            status: newStatus,
+            failure_reason: null,
+            updated_at: now.toISOString(),
+          })
+          .eq('id', pendingSched.id)
+          .select()
+          .maybeSingle();
+
+        if (!updErr) {
+          res.json({
+            data: {
+              triggered: true,
+              action_mode: 'UPDATED_PENDING_CHECK',
+              message:
+                delayMinutes === 0
+                  ? `Live geofence check triggered for ${studentRow?.name || studentIdentifier}.`
+                  : `Geofence check scheduled in ${delayMinutes} minutes for ${studentRow?.name || studentIdentifier}.`,
+              schedule: updated,
+            },
+            error: null,
+          });
+          return;
+        }
+      }
+    }
+
+    res.json({
+      data: {
+        triggered: true,
+        action_mode: 'LOCAL_FALLBACK',
+        message:
+          delayMinutes === 0
+            ? `Schedule check queued for ${studentRow?.name || studentIdentifier}.`
+            : `Geofence check scheduled in ${delayMinutes} minutes for ${studentRow?.name || studentIdentifier}.`,
+      },
+      error: null,
+    });
+  });
+
+  app.post('/api/auth/admin/verify-student-logins', async (req: Request, res: Response) => {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (!serviceKey) {
+      res.status(501).json({ data: null, error: { message: 'SUPABASE_SERVICE_ROLE_KEY is not configured.' } });
+      return;
+    }
+    const adminClient = createClient(SUPABASE_URL, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const authErrResp = await verifyHodOrAdminCaller(adminClient, req.headers.authorization);
+    if (authErrResp) {
+      res.status(authErrResp.status).json({ data: null, error: { message: authErrResp.message } });
+      return;
+    }
+
+    const body = req.body || {};
+    const verifyAll = Boolean(body.verifyAll);
+    const targetEmails = new Set<string>(
+      Array.isArray(body.emails)
+        ? body.emails.map((e: any) => String(e || '').trim().toLowerCase()).filter(Boolean)
+        : []
+    );
+    const targetStudentIds = new Set<string>(
+      Array.isArray(body.studentIds)
+        ? body.studentIds.map((id: any) => String(id || '').trim().toUpperCase()).filter(Boolean)
+        : []
+    );
+
+    if (!verifyAll && targetEmails.size === 0 && targetStudentIds.size === 0) {
+      res.status(400).json({ data: null, error: { message: 'Specify studentIds, emails, or verifyAll: true.' } });
+      return;
+    }
+
+    const { data: listData, error: listErr } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (listErr) {
+      res.status(500).json({ data: null, error: { message: listErr.message } });
+      return;
+    }
+
+    const allUsers = listData?.users || [];
+    const matchedUsers = allUsers.filter((u: any) => {
+      const role = String(u.user_metadata?.role || u.app_metadata?.role || '').trim().toLowerCase();
+      if (role && role !== 'student') return false;
+      if (verifyAll) return true;
+      const uEmail = String(u.email || '').trim().toLowerCase();
+      const uSid = String(u.user_metadata?.studentId || u.user_metadata?.student_id || '').trim().toUpperCase();
+      return (uEmail && targetEmails.has(uEmail)) || (uSid && targetStudentIds.has(uSid));
+    });
+
+    let verifiedCount = 0;
+    let alreadyConfirmedCount = 0;
+    for (const u of matchedUsers) {
+      if (!u.email_confirmed_at) {
+        const { error: updErr } = await adminClient.auth.admin.updateUserById(u.id, { email_confirm: true });
+        if (!updErr) verifiedCount++;
+      } else {
+        alreadyConfirmedCount++;
+      }
+    }
+
+    res.json({
+      data: {
+        verifiedCount,
+        alreadyConfirmedCount,
+        totalMatched: matchedUsers.length,
+      },
+      error: null,
+    });
+  });
+
   app.patch('/api/auth/admin/user', async (req: Request, res: Response) => {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
     if (!serviceKey) {

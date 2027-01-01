@@ -18,7 +18,7 @@ interface StudentOnboardingModalProps {
   isOpen: boolean;
   currentUser: AuthUser;
   onClose: () => void;
-  onSubmit: (studentData: Omit<StudentRecord, 'id'>) => Promise<void>;
+  onSubmit: (studentData: Omit<StudentRecord, 'id'> & { initialPassword?: string }) => Promise<void>;
   existingStudents: StudentRecord[];
 }
 
@@ -43,6 +43,7 @@ export const StudentOnboardingModal: React.FC<StudentOnboardingModalProps> = ({
   const [studentId, setStudentId] = useState('');
   const [studentName, setStudentName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('+91 ');
   const [academicYear, setAcademicYear] = useState('3rd Year');
   const [batchOption, setBatchOption] = useState('');
@@ -82,6 +83,10 @@ export const StudentOnboardingModal: React.FC<StudentOnboardingModalProps> = ({
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!cleanEmail || !emailRegex.test(cleanEmail)) {
       setError('Please provide a valid student email address.');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Login password must be at least 8 characters.');
       return;
     }
     const cleanDigits = cleanPhone.replace(/[\s\-\(\)\+]/g, '');
@@ -135,8 +140,10 @@ export const StudentOnboardingModal: React.FC<StudentOnboardingModalProps> = ({
         progress: 0,
         hours: 0,
         work: 'Student onboarded. Pending placement tracking.',
+        initialPassword: password,
       });
 
+      setPassword('');
       setSuccess(true);
       setTimeout(() => {
         setSuccess(false);
@@ -240,6 +247,23 @@ export const StudentOnboardingModal: React.FC<StudentOnboardingModalProps> = ({
                   autoComplete="off"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="w-full p-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#24389C]"
+                />
+              </div>
+
+              {/* Login Password */}
+              <div>
+                <label className="block text-xs font-semibold text-[#1A1B22] mb-1">
+                  Login Password <span className="text-neutral-700">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Minimum 8 characters"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-[#24389C]"
                 />
               </div>

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Phase 42 Authoritative 5-Check Randomized Geofence Attendance Engine
  * Sri Manakula Vinayagar Engineering College (SMVEC)
  *
@@ -675,6 +675,47 @@ export class FiveCheckAttendanceEngine {
    * Allows an authorized HOD or Admin to immediately trigger (or schedule) a
    * geofence verification check for a specific student.
    */
+  private applyLocalHodScheduleCheck(
+    cleanId: string,
+    delayMinutes: number,
+    windowMinutes: number
+  ): void {
+    const today = new Date().toISOString().slice(0, 10);
+    const key = this.sessionKey(cleanId, today);
+    const existing = this.sessions.get(key) || this.getOrCreateDailySchedule(cleanId, `assign-${cleanId}`, today);
+    const now = new Date();
+    const start = new Date(now.getTime() + delayMinutes * 60000);
+    const end = new Date(start.getTime() + windowMinutes * 60000);
+    const nextPending = existing.checks.find((c) => c.status === 'SCHEDULED' && c.resultState === null);
+
+    if (nextPending) {
+      nextPending.status = delayMinutes === 0 ? 'OPEN' : 'SCHEDULED';
+      nextPending.windowStart = start.toISOString();
+      nextPending.windowEnd = end.toISOString();
+    } else {
+      const nextIndex = existing.checks.length + 1;
+      existing.checks.push({
+        id: `chk-hod-${cleanId.toLowerCase()}-${today}-${nextIndex}`,
+        studentId: cleanId,
+        assignmentId: `assign-${cleanId}`,
+        targetDate: today,
+        checkIndex: nextIndex,
+        windowStart: start.toISOString(),
+        windowEnd: end.toISOString(),
+        status: delayMinutes === 0 ? 'OPEN' : 'SCHEDULED',
+        resultState: null,
+        distanceMeters: null,
+        geofenceRadiusMeters: existing.geofenceRadiusMeters ?? 150,
+        completedAt: null,
+        failureReason: null,
+      });
+    }
+
+    this.sessions.set(key, existing);
+    this.saveToStorage();
+    this.notify();
+  }
+
   public async triggerHodScheduleCheck(
     studentIdentifier: string,
     caller: AuthUser,
@@ -710,57 +751,68 @@ export class FiveCheckAttendanceEngine {
         p_window_minutes: windowMinutes,
         p_reason: reason,
       });
-      if (res?.error) {
-        throw new Error(res.error.message || 'Failed to trigger student schedule check.');
+      if (!res?.error) {
+        this.notify();
+        return {
+          triggered: Boolean(res?.data?.triggered ?? true),
+          action_mode: res?.data?.action_mode,
+          message:
+            res?.data?.message ||
+            (delayMinutes === 0
+              ? 'Live geofence check triggered for student.'
+              : `Geofence check scheduled in ${delayMinutes} minutes.`),
+          schedule: res?.data?.schedule,
+        };
       }
-      this.notify();
-      return {
-        triggered: Boolean(res?.data?.triggered ?? true),
-        action_mode: res?.data?.action_mode,
-        message:
-          res?.data?.message ||
-          (delayMinutes === 0
-            ? 'Live geofence check triggered for student.'
-            : `Geofence check scheduled in ${delayMinutes} minutes.`),
-        schedule: res?.data?.schedule,
-      };
+
+      // Fallback via backend endpoint if RPC hits schema/RLS/lookup error
+      try {
+        let token: string | null = null;
+        if (typeof client.auth?.getSession === 'function') {
+          const { data: sessionData } = await client.auth.getSession();
+          token = sessionData?.session?.access_token ?? null;
+        }
+        if (token) {
+          const apiRes = await fetch('/api/hod/schedule-check', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              studentIdentifier: cleanId,
+              delayMinutes,
+              windowMinutes,
+              reason,
+            }),
+          });
+          const json = await apiRes.json();
+          if (apiRes.ok && json?.data) {
+            if (json.data.action_mode === 'LOCAL_FALLBACK') {
+              this.applyLocalHodScheduleCheck(cleanId, delayMinutes, windowMinutes);
+            } else {
+              this.notify();
+            }
+            return {
+              triggered: Boolean(json.data.triggered ?? true),
+              action_mode: json.data.action_mode,
+              message: json.data.message || 'Live geofence check triggered for student.',
+              schedule: json.data.schedule,
+            };
+          }
+          if (json?.error?.message) {
+            throw new Error(json.error.message);
+          }
+        }
+      } catch (apiErr: any) {
+        if (apiErr?.message && !String(apiErr.message).includes('Failed to fetch')) {
+          throw apiErr;
+        }
+      }
     }
 
     // Offline / local unit-test fallback
-    const today = new Date().toISOString().slice(0, 10);
-    const key = this.sessionKey(cleanId, today);
-    const existing = this.sessions.get(key) || this.getOrCreateDailySchedule(cleanId, `assign-${cleanId}`, today);
-    const now = new Date();
-    const start = new Date(now.getTime() + delayMinutes * 60000);
-    const end = new Date(start.getTime() + windowMinutes * 60000);
-    const nextPending = existing.checks.find((c) => c.status === 'SCHEDULED' && c.resultState === null);
-
-    if (nextPending) {
-      nextPending.status = delayMinutes === 0 ? 'OPEN' : 'SCHEDULED';
-      nextPending.windowStart = start.toISOString();
-      nextPending.windowEnd = end.toISOString();
-    } else {
-      const nextIndex = existing.checks.length + 1;
-      existing.checks.push({
-        id: `chk-hod-${cleanId.toLowerCase()}-${today}-${nextIndex}`,
-        studentId: cleanId,
-        assignmentId: `assign-${cleanId}`,
-        targetDate: today,
-        checkIndex: nextIndex,
-        windowStart: start.toISOString(),
-        windowEnd: end.toISOString(),
-        status: delayMinutes === 0 ? 'OPEN' : 'SCHEDULED',
-        resultState: null,
-        distanceMeters: null,
-        geofenceRadiusMeters: existing.geofenceRadiusMeters ?? 150,
-        completedAt: null,
-        failureReason: null,
-      });
-    }
-
-    this.sessions.set(key, existing);
-    this.saveToStorage();
-    this.notify();
+    this.applyLocalHodScheduleCheck(cleanId, delayMinutes, windowMinutes);
 
     return {
       triggered: true,

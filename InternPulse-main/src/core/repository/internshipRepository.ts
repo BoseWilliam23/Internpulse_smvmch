@@ -2899,18 +2899,20 @@ class SupabaseIntegratedRepository implements IInternshipRepository {
     const client = getSupabaseClient();
     if (client) {
       try {
-        await client.from('profiles').insert({
-          id: newStudent.id,
-          institution_id: newStudent.institutionId,
-          email: newStudent.email,
-          full_name: newStudent.studentName,
-          role: 'student',
-          department_code: newStudent.departmentCode,
-          phone: newStudent.phone,
-          account_status: newStudent.accountStatus || 'active',
-          is_active: newStudent.accountStatus !== 'inactive' && newStudent.accountStatus !== 'suspended',
-          student_id: newStudent.studentId,
-        });
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(newStudent.id || ''))) {
+          await client.from('profiles').upsert({
+            id: newStudent.id,
+            institution_id: newStudent.institutionId,
+            email: newStudent.email,
+            full_name: newStudent.studentName,
+            role: 'student',
+            department_code: newStudent.departmentCode,
+            phone: newStudent.phone,
+            account_status: newStudent.accountStatus || 'active',
+            is_active: newStudent.accountStatus !== 'inactive' && newStudent.accountStatus !== 'suspended',
+            student_id: newStudent.studentId,
+          }, { onConflict: 'id' });
+        }
 
         await client.from('students').upsert({
           institution_id: canonicalizeInstitutionId(newStudent.institutionId),

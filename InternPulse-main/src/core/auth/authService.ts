@@ -744,6 +744,56 @@ class ProductionSupabaseAuthService implements IAuthService {
         }
       }
 
+      if (!handledByRpc && (targetRole === 'mentor' || targetRole === 'student')) {
+        try {
+          let token: string | null = null;
+          if (typeof client.auth?.getSession === 'function') {
+            const { data: sessionData } = await client.auth.getSession();
+            token = sessionData?.session?.access_token ?? null;
+          }
+          if (!token && typeof (client as any).getAccessToken === 'function') {
+            token = (client as any).getAccessToken();
+          }
+          if (token) {
+            const res = await fetch('/api/auth/admin/user', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                email: cleanEmail,
+                password,
+                role: targetRole,
+                fullName: provisionedUser.name,
+                phone: metadata.phone || null,
+                departmentCode: deptCode,
+                studentId: metadata.studentId || null,
+                mentorId: metadata.mentorId || null,
+                institutionId: provisionedUser.institutionId,
+                batchName: (metadata as { batchName?: string }).batchName || null,
+                mustChangePassword: requirePasswordChange,
+              }),
+            });
+            const text = await res.text();
+            let json: any = null;
+            try {
+              json = JSON.parse(text);
+            } catch {
+              json = null;
+            }
+            if (res.ok && json?.data?.createdUserId) {
+              provisionedUserId = String(json.data.createdUserId);
+              handledByRpc = true;
+            } else if (res.status >= 400 && res.status < 500 && json?.error?.message) {
+              return { success: false, message: json.error.message };
+            }
+          }
+        } catch {
+          // Fall back to signUp below if backend endpoint is unavailable
+        }
+      }
+
       if (!handledByRpc) {
         const authClient = createEphemeralSupabaseClient() || client;
         const { data, error } = await authClient.auth.signUp({

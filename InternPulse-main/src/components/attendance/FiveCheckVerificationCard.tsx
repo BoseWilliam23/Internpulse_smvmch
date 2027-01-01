@@ -434,9 +434,6 @@ export const FiveCheckVerificationCard: React.FC<FiveCheckVerificationCardProps>
     }
   };
 
-  const openOrWaitingCheck = progress.checks.find(
-    (c) => (c.status === 'OPEN' || c.status === 'WAITING') && c.resultState === null
-  );
   const sessionStatus = progress.sessionStatus || 'NOT_STARTED';
 
   const totalCheckCount = progress.checks.length || 3;
@@ -525,18 +522,6 @@ export const FiveCheckVerificationCard: React.FC<FiveCheckVerificationCardProps>
             >
               {isBusy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
               <span>Start Session</span>
-            </button>
-          )}
-
-          {sessionStatus !== 'COMPLETED' && openOrWaitingCheck && (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => submitCheckWithTelemetry(openOrWaitingCheck.id)}
-              className="w-full sm:w-auto min-h-[42px] px-3.5 py-2 rounded-xl bg-[#3A4482] hover:bg-[#2D3566] text-white text-xs font-semibold flex items-center justify-center space-x-1.5 disabled:opacity-60 transition-all"
-            >
-              {isBusy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <MapPin className="w-3.5 h-3.5" />}
-              <span>Verify Now</span>
             </button>
           )}
 

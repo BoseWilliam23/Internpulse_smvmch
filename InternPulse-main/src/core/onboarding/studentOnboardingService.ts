@@ -1185,6 +1185,48 @@ export class StudentOnboardingService {
                 }
               }
 
+              if (!rpcHandled) {
+                try {
+                  const { data: sessionData } = await client.auth.getSession();
+                  const token = sessionData?.session?.access_token ?? null;
+                  if (token) {
+                    const apiRes = await fetch('/api/auth/admin/user', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                      },
+                      body: JSON.stringify({
+                        email: row.loginEmail,
+                        password: tempPassword,
+                        role: 'student',
+                        fullName: row.name,
+                        departmentCode: row.departmentCode,
+                        studentId: row.registerNumber,
+                        institutionId,
+                        mustChangePassword: true,
+                      }),
+                    });
+                    const text = await apiRes.text();
+                    let json: any = null;
+                    try {
+                      json = JSON.parse(text);
+                    } catch {
+                      json = null;
+                    }
+                    if (apiRes.ok && json?.data?.createdUserId) {
+                      profileId = String(json.data.createdUserId);
+                      rpcHandled = true;
+                    } else if (apiRes.status >= 400 && apiRes.status < 500 && json?.error?.message) {
+                      authErrorMessage = json.error.message;
+                      rpcHandled = true;
+                    }
+                  }
+                } catch {
+                  // Fall back to ephemeral.auth.signUp below if backend endpoint is unavailable
+                }
+              }
+
               if (!rpcHandled && ephemeral) {
                 const { data: signUpData, error: signUpErr } = await ephemeral.auth.signUp({
                   email: row.loginEmail,
